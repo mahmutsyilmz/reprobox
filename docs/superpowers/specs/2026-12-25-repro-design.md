@@ -185,12 +185,12 @@ Her faz bir öncekine bağlıdır. Her görev test önce yazılarak yapılır.
 
 ```
 gece 03:17   yazan görev  → plandaki sıradaki iş → testler → PR
-PR açılınca  inceleyen    → kuralları ve testleri denetler → "ajan-inceleme" sonucu
-ikisi yeşil  GitHub kuralı → merge   (korunan dosya varsa → Mahmut'u bekler)
+PR açılınca  inceleyen    → kuralları ve testleri denetler → yorum + "inceleme-temiz" etiketi
+ikisi temiz  GitHub kuralı → merge   (korunan dosya varsa → Mahmut'u bekler)
 ```
 
 - **Yazan görev** (Opus 5.6) [C]: aynı anda tek PR. Açık PR'da kırık test ya da düzeltme isteği varsa önce onu bitirir. PR Mahmut'u bekliyorsa yeni iş almaz. İlerlemeyi `docs/durum.md`'ye yazar; plan dosyasını ve kabul ölçütlerini değiştiremez.
-- **İnceleyen görev** (Sonnet 5.6) [C]: ayrı oturum; testi gevşetme, plan dışı iş ve sessizce verilen mimari karar arar. Sonucu PR'ın son commit'ine yazar, yeni commit gelirse eski onay geçmez.
+- **İnceleyen görev** (Sonnet 5.6) [C]: ayrı oturum; testi gevşetme, plan dışı iş ve sessizce verilen mimari karar arar. Sonucu, incelediği commit'in SHA'sını taşıyan bir yorumla yazar; sonuç temizse `inceleme-temiz` etiketini ekler. Yeni commit gelirse eski onay geçmez: kapı etiketle birlikte en yeni inceleme yorumunun son commit'i göstermesini ister, eskiyen etiketi siler.
 - **Merge:** GitHub Actions yapar, çünkü bulut oturumunda `gh pr` çalışmıyor. Kural `main`'den okunur, PR kendi kuralını değiştiremez.
 - **Mahmut'u bekleyenler:** faz sonları, `docs/adr/`, `CLAUDE.md`, `.github/`, `prompts/`, plan dosyası, bağımlılık değişikliği, `tests/acceptance/`.
 - **Durma:** aynı iş iki gece başarısızsa issue açılır ve görev o issue kapanana kadar durur. Mahmut `dur` etiketli bir issue açarak her şeyi telefondan durdurabilir.
@@ -200,12 +200,12 @@ ikisi yeşil  GitHub kuralı → merge   (korunan dosya varsa → Mahmut'u bekle
 
 **Bu, "PR'ları ben merge ederim" kuralına istisnadır; Mahmut yalnızca bu repo için açıkça onayladı (2026-12-25).**
 
-**Faz 0'da denenecek varsayımlar:** bulut oturumu commit sonucu yazabiliyor mu (olmazsa etiket + yeni commit'te etiketi silme); PR açılınca inceleme görevi tetikleniyor mu.
+**Faz 0'da denendi:** bulut oturumu commit sonucu yazamıyor (403), yorum ve etiket yazabiliyor (PR #2). Bu yüzden sonuç yorum ve etiketle iletilir. **Hâlâ denenecek:** PR açılınca inceleme görevi kendiliğinden başlıyor mu; temiz PR kendiliğinden merge oluyor mu.
 
 ## 13. Mahmut'tan gerekenler
 
 1. ~~Bu tasarımın onayı ve otomatik merge kararı.~~ Verildi.
 2. `reprobox` adında, herkese açık, boş bir GitHub reposu.
 3. Claude GitHub uygulamasının bu repoya kurulması.
-4. Faz 0 sonunda `main` koruması: PR zorunlu, `ci` ve `ajan-inceleme` zorunlu, yönetici dahil.
+4. Faz 0 sonunda `main` koruması: PR zorunlu, `ci` zorunlu, yönetici dahil. İncelemeyi GitHub değil merge kapısı arar, çünkü GitHub etiketi zorunlu tutamaz.
 5. Faz 5'te PyPI hesabı.

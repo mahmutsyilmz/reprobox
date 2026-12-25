@@ -1,15 +1,19 @@
 """Attempts run real processes, because leaving nothing behind is half of the job."""
 
 import re
+import socket
 import sys
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import psutil
 import pytest
 
 from reprobox.package import Bundle, Package, load_bundle
+from reprobox.process import AppProcess
 from reprobox.runner import Outcome, attempt, run_many
 
 SAMPLES = Path(__file__).parents[2] / "samples"
@@ -152,6 +156,23 @@ def test_what_the_app_logs_after_the_last_answer_counts(app_dir: Path) -> None:
     assert result.outcome is Outcome.REPRODUCED
 
 
+def test_what_the_app_logs_while_it_is_stopped_counts(
+    app_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Added from here, because on Windows a stopped app has no chance to write anything.
+    stop = AppProcess.stop
+
+    def stop_with_last_words(self: AppProcess) -> None:
+        stop(self)
+        with self._log_path.open("a", encoding="utf-8") as log:
+            log.write("last words\n")
+
+    monkeypatch.setattr(AppProcess, "stop", stop_with_last_words)
+    failure = [{"log_matches": "last words"}]
+    result = attempt(package(app=SERVER, steps=[get("a", "/")], failure=failure), app_dir)
+    assert result.outcome is Outcome.REPRODUCED
+
+
 @pytest.mark.parametrize(
     ("command", "reason"),
     [
@@ -243,6 +264,68 @@ def test_the_app_folder_stays_unchanged_with_copy(app_dir: Path, temp: Path) -> 
     assert result.results["run"].exit_code == 0
     assert [path.name for path in app_dir.iterdir()] == ["app.py"]
     assert not [*temp.iterdir()]
+
+
+@pytest.mark.parametrize("absolute", [True, False])
+def test_links_into_the_app_folder_lead_into_the_copy(app_dir: Path, absolute: bool) -> None:
+    base = app_dir if absolute else Path("..", app_dir.name)
+    (app_dir / "data.txt").write_text("original", "utf-8")
+    (app_dir / "folder").mkdir()
+    (app_dir / "file-link").symlink_to(base / "data.txt")
+    (app_dir / "folder-link").symlink_to(base / "folder", target_is_directory=True)
+    code = (
+        "from pathlib import Path; Path('file-link').write_text('changed');"
+        "Path('folder-link', 'new').write_text('');"
+        "print(Path('data.txt').read_text(), Path('folder', 'new').exists(),"
+        " Path('file-link').is_symlink(), Path('folder-link').is_symlink())"
+    )
+    steps = [{"id": "a", "run": python(code)}]
+    result = attempt(package(app={**SERVER, "copy": True}, steps=steps), app_dir)
+    assert result.results["a"].output == "changed True True True\n"
+    assert (app_dir / "data.txt").read_text("utf-8") == "original"
+    assert not [*(app_dir / "folder").iterdir()]
+
+
+@pytest.mark.parametrize("absolute", [True, False])
+def test_links_out_of_the_app_folder_still_work_in_the_copy(app_dir: Path, absolute: bool) -> None:
+    outside = app_dir.parent / "shared"
+    outside.mkdir()
+    (outside / "data.txt").write_text("shared data", "utf-8")
+    base = outside if absolute else Path("..", "..", "shared")
+    links = app_dir / "links"
+    links.mkdir()
+    (links / "file").symlink_to(base / "data.txt")
+    (links / "folder").symlink_to(base, target_is_directory=True)
+    code = (
+        "from pathlib import Path; links = Path('links');"
+        "print((links / 'file').read_text(), (links / 'folder' / 'data.txt').read_text())"
+    )
+    steps = [{"id": "a", "run": python(code)}]
+    result = attempt(package(app={**SERVER, "copy": True}, steps=steps), app_dir)
+    assert result.results["a"].output == "shared data shared data\n"
+
+
+def test_a_broken_link_does_not_prevent_the_copy(app_dir: Path) -> None:
+    (app_dir / "broken").symlink_to("missing")
+    code = "from pathlib import Path; p = Path('broken'); print(p.is_symlink(), p.exists())"
+    steps = [{"id": "a", "run": python(code)}]
+    result = attempt(package(app={**SERVER, "copy": True}, steps=steps), app_dir)
+    assert result.results["a"].output == "True False\n"
+
+
+def test_mocks_are_stopped(tmp_path: Path) -> None:
+    before = set(threading.enumerate())
+    mocks = {"one": [{"path": "/", "json": 1}], "two": [{"path": "/", "json": 2}]}
+    show = python("import sys; print(*sys.argv[1:])", "${mock.one}", "${mock.two}")
+    result = attempt(package(mocks=mocks, steps=[{"id": "a", "run": show}]), tmp_path)
+    urls = result.results["a"].output.split()
+    assert len(urls) == 2
+    for url in urls:
+        with pytest.raises(OSError):
+            socket.create_connection(("127.0.0.1", urlsplit(url).port or 0), timeout=1).close()
+    for thread in set(threading.enumerate()) - before:
+        thread.join(5)  # it may still be on its way out
+        assert not thread.is_alive()
 
 
 def test_attempts_do_not_see_each_others_data(app_dir: Path) -> None:

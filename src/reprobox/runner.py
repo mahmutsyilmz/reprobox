@@ -1,5 +1,6 @@
 """Run a package from a clean start and tell whether its failure happened."""
 
+import os
 import shutil
 import tempfile
 import time
@@ -96,8 +97,7 @@ class _Run:
         if app is not None and app.copy_:
             with _blame("app: cannot copy its folder"):
                 copy = self.root / "app"
-                # Links stay links: the tools in node_modules/.bin find their files through them.
-                shutil.copytree(self.app_dir, copy, symlinks=True)
+                _copy_app(self.app_dir, copy)
                 self.app_dir = copy
 
     def _run_app(self, port: int) -> None:
@@ -157,6 +157,23 @@ class _Run:
             if action in fields:
                 fields[action] = expand(fields[action], self.variables)
         return Step.model_validate(fields)
+
+
+def _copy_app(source: Path, copy: Path) -> None:
+    """Copy a folder; links into it lead into the copy, all others to where they led before."""
+    # Links stay links: the tools in node_modules/.bin find their files through them.
+    shutil.copytree(source, copy, symlinks=True)
+    inside = os.path.realpath(source)
+    for folder, folders, files in os.walk(copy):
+        for link in (Path(folder, name) for name in (*folders, *files)):
+            if not link.is_symlink():
+                continue
+            original = source / link.relative_to(copy)
+            target = Path(os.path.realpath(original))
+            if target.is_relative_to(inside):
+                target = copy / target.relative_to(inside)
+            link.unlink()
+            link.symlink_to(target, target_is_directory=original.is_dir())
 
 
 @contextmanager

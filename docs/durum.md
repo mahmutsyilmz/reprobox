@@ -10,7 +10,7 @@ Sıradaki iş, işaretsiz ilk görevdir. Görevi bitiren PR burada kendi satır�
 
 ## Faz 1: Paket ve çalıştırma
 
-- [ ] Görev 04: Paket biçimi
+- [x] Görev 04: Paket biçimi
 - [ ] Görev 05: Süreç yönetimi
 - [ ] Görev 06: Taklit servisler
 - [ ] Görev 07: Adımlar ve ölçüt

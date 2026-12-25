@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import re
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -20,6 +22,17 @@ from pydantic import (
 
 DEFINITION = "repro.yaml"
 
+# What Windows does not take as a file or folder name: special characters, a dot or space at the
+# end (it drops them), and device names, with any extension.
+_NOT_ON_WINDOWS = re.compile(
+    r"""
+    .*[<>:"|?*\x00-\x1f].*
+    | .*[. ]
+    | (con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9\u00b9\u00b2\u00b3])[ ]*(\..*)?
+    """,
+    re.VERBOSE | re.IGNORECASE | re.DOTALL,
+)
+
 
 class PackageError(Exception):
     """The package cannot be used; the message says which field is wrong."""
@@ -31,13 +44,29 @@ def _data_file(name: str) -> str:
     outside = PureWindowsPath(name).anchor or ".." in path.parts
     if outside or "\\" in name or name == "." or str(path) != name:
         raise ValueError(f"{name!r} must be a plain relative path with forward slashes")
+    for part in path.parts:
+        if _NOT_ON_WINDOWS.fullmatch(part):
+            raise ValueError(f"{name!r}: {part!r} is not a valid file name on Windows")
     if name.lower() == DEFINITION:
         raise ValueError(f"{name!r} is reserved for the definition")
     return name
 
 
+def _distinct(names: list[str]) -> list[str]:
+    # Windows and macOS ignore case, and macOS also ignores how an accented letter is composed.
+    paths = [PurePosixPath(unicodedata.normalize("NFC", name).casefold()) for name in names]
+    for index, path in enumerate(paths):
+        for other, name in zip(paths[:index], names, strict=False):
+            if path == other or path in other.parents or other in path.parents:
+                raise ValueError(
+                    f"{name!r} and {names[index]!r} need the same path on some systems"
+                )
+    return names
+
+
 Command = Annotated[list[str], Field(min_length=1)]
 DataFile = Annotated[str, AfterValidator(_data_file)]
+DataFiles = Annotated[list[DataFile], AfterValidator(_distinct)]
 
 
 class _Model(BaseModel):
@@ -118,7 +147,7 @@ class Package(_Model):
     name: str
     source: dict[str, JsonValue] = {}
     app: App | None = None
-    files: list[DataFile] = []
+    files: DataFiles = []
     setup: list[Command] = []
     mocks: dict[str, list[MockRoute]] = {}
     steps: list[Step]
@@ -163,6 +192,8 @@ def _read_definition(path: Path) -> Package:
         raw = yaml.safe_load(path.read_text("utf-8"))
     except (OSError, ValueError, yaml.YAMLError) as error:
         raise PackageError(f"{path}: {error}") from error
+    except RecursionError as error:
+        raise PackageError(f"{path}: nested too deeply") from error
     if not isinstance(raw, dict):
         raise PackageError(f"{path}: must be a mapping of fields")
     # Checked first: a newer format would otherwise be reported as a list of unknown fields.

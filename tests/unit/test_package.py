@@ -123,10 +123,13 @@ REJECTED: list[tuple[str, str, dict[str, Any]]] = [
     ("no format", "format", {k: v for k, v in MINIMAL.items() if k != "format"}),
     (
         "http and run together",
-        "http",
-        minimal(steps=[{"id": "go", "run": ["tool"], "http": {"path": "/"}}]),
+        "exactly one of http and run",
+        minimal(
+            app={"start": ["app"], "ready": {"http": "/"}},
+            steps=[{"id": "go", "run": ["tool"], "http": {"path": "/"}}],
+        ),
     ),
-    ("neither http nor run", "http", minimal(steps=[{"id": "go"}])),
+    ("neither http nor run", "exactly one of http and run", minimal(steps=[{"id": "go"}])),
     ("http step without app", "needs app", minimal(steps=[{"id": "go", "http": {"path": "/"}}])),
     ("repeated step id", "more than once", minimal(steps=[{"id": "go", "run": ["tool"]}] * 2)),
     (
@@ -188,6 +191,50 @@ def test_file_paths_must_stay_inside_the_package(name: str, tmp_path: Path) -> N
         load_bundle(write(tmp_path / "p", minimal(files=[name]), {"x": b"", "seed/x": b""}))
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "repro.yaml.",
+        "repro.yaml ",
+        "seed./x",
+        "NUL",
+        "seed/CON.json",
+        "com1.tar.gz",
+        "aux .txt",
+        "LPT\u00b9",
+        "a?.json",
+        "seed/x:y",
+        "a\tb",
+    ],
+)
+def test_file_names_must_work_on_windows(name: str, tmp_path: Path) -> None:
+    # The file is not created: the name alone must be the reason, also where it cannot exist.
+    with pytest.raises(PackageError, match=r"files.*not a valid file name on Windows"):
+        load_bundle(write(tmp_path / "p", minimal(files=[name])))
+
+
+@pytest.mark.parametrize("name", [".env", "console.json", "com10", "a b.json", "seed/v1.2/x"])
+def test_ordinary_file_names_are_accepted(name: str, tmp_path: Path) -> None:
+    package = write(tmp_path / "p", minimal(files=[name]), {name: b"1"})
+    assert load_bundle(package).files == {name: b"1"}
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["a.json", "A.json"],
+        ["seed/a", "Seed/A"],
+        ["\u00fc", "u\u0308"],
+        ["a", "A/b"],
+        ["A/b", "a"],
+    ],
+    ids=["case", "folder case", "unicode form", "file then folder", "folder then file"],
+)
+def test_files_must_not_overwrite_each_other(names: list[str], tmp_path: Path) -> None:
+    with pytest.raises(PackageError, match=r"files.*same path"):
+        load_bundle(write(tmp_path / "p", minimal(files=names)))
+
+
 @pytest.mark.parametrize("name", ["repro.yaml", "Repro.YAML"])
 def test_the_definition_is_not_a_data_file(name: str, tmp_path: Path) -> None:
     with pytest.raises(PackageError, match=r"files.*reserved"):
@@ -215,6 +262,13 @@ def test_unreadable_definitions(content: bytes, tmp_path: Path) -> None:
     (tmp_path / "repro.yaml").write_bytes(content)
     with pytest.raises(PackageError, match=r"repro\.yaml"):
         load_bundle(tmp_path)
+
+
+def test_deeply_nested_definitions(tmp_path: Path) -> None:
+    nested = "[" * 3000 + "]" * 3000
+    text = yaml.safe_dump(MINIMAL) + f"source: {{x: {nested}}}\n"
+    with pytest.raises(PackageError, match=r"repro\.yaml.*nested too deeply"):
+        load_bundle(write(tmp_path / "p", text))
 
 
 def test_a_folder_without_a_definition(tmp_path: Path) -> None:

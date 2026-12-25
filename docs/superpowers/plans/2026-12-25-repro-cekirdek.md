@@ -83,9 +83,9 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 | `stop_requested=True` | `skip` |
 | yazar `mahmutsyilmz` değil, ya da taban `main` değil | `skip` |
 | `behind_by=1` | `skip` |
-| dal `claude/gorev-NN` biçiminde değil | `ask` |
+| dal `claude/gorev-NN` biçiminde değil ya da NN planda yok | `ask` |
 | dal bir faz sonu: `gorev-03`, `gorev-09`, `gorev-14`, `gorev-15` | `ask` |
-| korunan dosya: `CLAUDE.md`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
+| korunan dosya: `CLAUDE.md`, `.mcp.json`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
 
 - [ ] `decide` ve GitHub'dan veriyi okuyan `main()` işlevini uygula. `main()`: `merge` → `PUT /repos/{repo}/pulls/{n}/merge` (`sha` ile, `squash`); `ask` → bir kez `@mahmutsyilmz` yorumu ve `mahmut-bekliyor` etiketi. `stop_requested`: `mahmutsyilmz` tarafından açılmış, açık, `dur` etiketli issue.
 - [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed) ve `status`. İkisi de `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
@@ -140,6 +140,8 @@ def digest(bundle: Bundle) -> str                        # sha256, alan sırası
 class MissingVariable(Exception): name: str
 def expand(value: Any, variables: Mapping[str, str]) -> Any   # ${AD}; $${ → düz ${
 ```
+
+Paket klasöründe tanım dosyasının adı `repro.yaml`'dır.
 
 `json` pydantic'te ad çakışması yapar; alan `json_`, takma ad `json`. "Verilmedi" ile `null` ayrımı `model_fields_set` ile yapılır.
 
@@ -219,7 +221,7 @@ def run_many(bundle: Bundle, app_dir: Path, times: int = 10) -> RunReport
 Karar sırası: ölçüt sağlanıyorsa `REPRODUCED`; değilse herhangi bir hazırlık, başlatma, `save`, değişken ya da adım hatası varsa `UNRESOLVED`; değilse `NOT_REPRODUCED`. İlk hatalı adımda durulur. Son adımdan sonra 0,2 sn beklenir, uygulama kapatılır, log ondan sonra okunur.
 
 - [ ] Testler: `shop` → `REPRODUCED`; `rates` süreç çökmesine rağmen `REPRODUCED`; `shop/fixed` → `NOT_REPRODUCED`; başarısız `setup`, hazır olmayan uygulama ve tanımsız değişken → `UNRESOLVED` ve `reason` sebebi adıyla söyler; her durumda `WORK` silinir ve süreç kalmaz; `copy: true` ile kaynak klasör değişmez; art arda iki deneme birbirinin verisini görmez.
-- [ ] Değişkenler: `WORK`, `PORT`, `mock.<ad>` ve `save` edilenler. `setup`, uygulama ve `run` adımları `app_dir` içinde çalışır.
+- [ ] Değişkenler: `WORK`, `PORT`, `mock.<ad>` ve `save` edilenler. `setup`, uygulama ve `run` adımları `app_dir` içinde çalışır ve üçü de `app.env`'i alır (`app` yoksa yalnızca `child_env`).
 - [ ] Uygula. Commit: `feat: isolated attempts`.
 
 ### Görev 9: Güven, `init`, `run` (faz sonu)

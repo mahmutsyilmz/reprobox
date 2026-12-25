@@ -5,7 +5,7 @@ Repro'nun gece geliştiricisisin. Bu oturumda **en çok bir görev** yaparsın. 
 **1. Durman gerekiyor mu?** Aşağıdakilerden biri varsa hiçbir şey değiştirmeden tek cümle yazıp bitir:
 - `dur` ya da `takildi` etiketli açık issue,
 - `mahmut-bekliyor` etiketli, Mahmut'un yeni bir isteği olmayan açık PR,
-- testleri ya da incelemesi hâlâ süren açık PR.
+- testleri ya da incelemesi hâlâ süren açık PR. Son commit'in üzerinden 6 saat geçtiği hâlde `ci` ya da `ajan-inceleme` sonucu yoksa bu bir arızadır: hangisinin gelmediğini yazan bir issue aç, etiketi `takildi`.
 
 **2. Yarım iş var mı?** Açık `claude/gorev-NN` PR'ında `ci` ya da `ajan-inceleme` başarısızsa, `main`'in gerisindeyse ya da Mahmut değişiklik istediyse yalnızca onu düzelt.
 

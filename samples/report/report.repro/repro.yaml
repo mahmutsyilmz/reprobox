@@ -1,0 +1,17 @@
+format: 1
+name: report
+files:
+- sales.csv
+steps:
+- id: report
+  run:
+  - python
+  - report.py
+  - ${WORK}/sales.csv
+failure:
+- step: report
+  exit_code: 1
+- log_matches: ZeroDivisionError
+expect:
+- step: report
+  exit_code: 0

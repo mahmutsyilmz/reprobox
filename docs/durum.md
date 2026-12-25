@@ -6,7 +6,7 @@ Sıradaki iş, işaretsiz ilk görevdir. Görevi bitiren PR burada kendi satır�
 
 - [x] Görev 01: İskelet ve CI
 - [x] Görev 02: Otomatik merge kapısı ve kurallar
-- [ ] Görev 03: Üç bozuk örnek uygulama (faz sonu, Mahmut bekler)
+- [x] Görev 03: Üç bozuk örnek uygulama (faz sonu, Mahmut bekler)
 
 ## Faz 1: Paket ve çalıştırma
 

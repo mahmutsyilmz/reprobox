@@ -1,0 +1,2702 @@
+[
+  {
+    "sku": "SKU-000",
+    "name": "blue item 0",
+    "price": 25.71,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-001",
+    "name": "red item 1",
+    "price": 88.79,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-002",
+    "name": "white item 2",
+    "price": 10.5,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-003",
+    "name": "red item 3",
+    "price": 15.08,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-004",
+    "name": "red item 4",
+    "price": 40.43,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-005",
+    "name": "red item 5",
+    "price": 93.64,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-006",
+    "name": "white item 6",
+    "price": 11.13,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-007",
+    "name": "red item 7",
+    "price": 37.22,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-008",
+    "name": "blue item 8",
+    "price": 69.67,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-009",
+    "name": "white item 9",
+    "price": 51.54,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-010",
+    "name": "red item 10",
+    "price": 96.28,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-011",
+    "name": "blue item 11",
+    "price": 16.96,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-012",
+    "name": "white item 12",
+    "price": 10.76,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-013",
+    "name": "black item 13",
+    "price": 88.11,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-014",
+    "name": "black item 14",
+    "price": 96.93,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-015",
+    "name": "blue item 15",
+    "price": 41.7,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-016",
+    "name": "red item 16",
+    "price": 95.11,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-017",
+    "name": "blue item 17",
+    "price": 74.53,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-018",
+    "name": "red item 18",
+    "price": 84.87,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-019",
+    "name": "blue item 19",
+    "price": 25.9,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-020",
+    "name": "red item 20",
+    "price": 13.71,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-021",
+    "name": "blue item 21",
+    "price": 58.37,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-022",
+    "name": "white item 22",
+    "price": 75.74,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-023",
+    "name": "blue item 23",
+    "price": 78.67,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-024",
+    "name": "blue item 24",
+    "price": 95.69,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-025",
+    "name": "black item 25",
+    "price": 57.85,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-026",
+    "name": "blue item 26",
+    "price": 28.53,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-027",
+    "name": "black item 27",
+    "price": 10.65,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-028",
+    "name": "green item 28",
+    "price": 41.56,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-029",
+    "name": "black item 29",
+    "price": 14.2,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-030",
+    "name": "black item 30",
+    "price": 91.02,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-031",
+    "name": "black item 31",
+    "price": 91.14,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-032",
+    "name": "blue item 32",
+    "price": 63.33,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-033",
+    "name": "red item 33",
+    "price": 29.87,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-034",
+    "name": "green item 34",
+    "price": 2.97,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-035",
+    "name": "blue item 35",
+    "price": 47.19,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-036",
+    "name": "black item 36",
+    "price": 88.58,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-037",
+    "name": "green item 37",
+    "price": 85.45,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-038",
+    "name": "black item 38",
+    "price": 92.63,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-039",
+    "name": "black item 39",
+    "price": 65.57,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-040",
+    "name": "black item 40",
+    "price": 11.19,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-041",
+    "name": "green item 41",
+    "price": 73.19,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-042",
+    "name": "blue item 42",
+    "price": 99.42,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-043",
+    "name": "red item 43",
+    "price": 93.86,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-044",
+    "name": "blue item 44",
+    "price": 5.17,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-045",
+    "name": "white item 45",
+    "price": 62.64,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-046",
+    "name": "blue item 46",
+    "price": 99.67,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-047",
+    "name": "red item 47",
+    "price": 19.89,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-048",
+    "name": "black item 48",
+    "price": 80.27,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-049",
+    "name": "green item 49",
+    "price": 17.74,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-050",
+    "name": "black item 50",
+    "price": 27.45,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-051",
+    "name": "green item 51",
+    "price": 87.54,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-052",
+    "name": "white item 52",
+    "price": 5.43,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-053",
+    "name": "red item 53",
+    "price": 43.78,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-054",
+    "name": "green item 54",
+    "price": 59.27,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-055",
+    "name": "green item 55",
+    "price": 32.97,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-056",
+    "name": "green item 56",
+    "price": 33.75,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-057",
+    "name": "blue item 57",
+    "price": 5.74,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-058",
+    "name": "black item 58",
+    "price": 43.46,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-059",
+    "name": "black item 59",
+    "price": 58.26,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-060",
+    "name": "green item 60",
+    "price": 17.73,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-061",
+    "name": "green item 61",
+    "price": 56.33,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-062",
+    "name": "white item 62",
+    "price": 1.31,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-063",
+    "name": "red item 63",
+    "price": 20.64,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-064",
+    "name": "black item 64",
+    "price": 30.24,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-065",
+    "name": "red item 65",
+    "price": 65.85,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-066",
+    "name": "red item 66",
+    "price": 27.02,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-067",
+    "name": "red item 67",
+    "price": 25.76,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-068",
+    "name": "green item 68",
+    "price": 98.62,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-069",
+    "name": "green item 69",
+    "price": 90.89,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-070",
+    "name": "red item 70",
+    "price": 3.33,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-071",
+    "name": "black item 71",
+    "price": 32.91,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-072",
+    "name": "blue item 72",
+    "price": 35.86,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-073",
+    "name": "white item 73",
+    "price": 54.41,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-074",
+    "name": "green item 74",
+    "price": 10.97,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-075",
+    "name": "white item 75",
+    "price": 85.66,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-076",
+    "name": "white item 76",
+    "price": 25.87,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-077",
+    "name": "black item 77",
+    "price": 31.0,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-078",
+    "name": "green item 78",
+    "price": 29.23,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-079",
+    "name": "white item 79",
+    "price": 20.71,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-080",
+    "name": "blue item 80",
+    "price": 85.92,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-081",
+    "name": "red item 81",
+    "price": 92.79,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-082",
+    "name": "green item 82",
+    "price": 46.37,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-083",
+    "name": "white item 83",
+    "price": 75.08,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-084",
+    "name": "red item 84",
+    "price": 73.62,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-085",
+    "name": "blue item 85",
+    "price": 75.11,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-086",
+    "name": "white item 86",
+    "price": 41.57,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-087",
+    "name": "white item 87",
+    "price": 34.19,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-088",
+    "name": "black item 88",
+    "price": 20.92,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-089",
+    "name": "blue item 89",
+    "price": 12.88,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-090",
+    "name": "red item 90",
+    "price": 35.84,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-091",
+    "name": "green item 91",
+    "price": 60.99,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-092",
+    "name": "green item 92",
+    "price": 77.63,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-093",
+    "name": "black item 93",
+    "price": 80.83,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-094",
+    "name": "green item 94",
+    "price": 71.7,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-095",
+    "name": "blue item 95",
+    "price": 70.02,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-096",
+    "name": "blue item 96",
+    "price": 16.1,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-097",
+    "name": "blue item 97",
+    "price": 91.77,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-098",
+    "name": "red item 98",
+    "price": 63.97,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-099",
+    "name": "white item 99",
+    "price": 11.53,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-100",
+    "name": "red item 100",
+    "price": 14.77,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-101",
+    "name": "red item 101",
+    "price": 30.74,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-102",
+    "name": "black item 102",
+    "price": 43.37,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-103",
+    "name": "white item 103",
+    "price": 85.34,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-104",
+    "name": "blue item 104",
+    "price": 15.65,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-105",
+    "name": "green item 105",
+    "price": 70.68,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-106",
+    "name": "red item 106",
+    "price": 15.51,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-107",
+    "name": "white item 107",
+    "price": 37.43,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-108",
+    "name": "red item 108",
+    "price": 75.34,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-109",
+    "name": "white item 109",
+    "price": 69.44,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-110",
+    "name": "red item 110",
+    "price": 87.32,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-111",
+    "name": "green item 111",
+    "price": 43.9,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-112",
+    "name": "green item 112",
+    "price": 52.11,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-113",
+    "name": "blue item 113",
+    "price": 74.02,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-114",
+    "name": "blue item 114",
+    "price": 57.85,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-115",
+    "name": "red item 115",
+    "price": 3.51,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-116",
+    "name": "white item 116",
+    "price": 78.78,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-117",
+    "name": "red item 117",
+    "price": 71.8,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-118",
+    "name": "white item 118",
+    "price": 51.42,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-119",
+    "name": "blue item 119",
+    "price": 33.54,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-120",
+    "name": "blue item 120",
+    "price": 9.91,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-121",
+    "name": "red item 121",
+    "price": 42.87,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-122",
+    "name": "red item 122",
+    "price": 14.84,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-123",
+    "name": "white item 123",
+    "price": 40.68,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-124",
+    "name": "black item 124",
+    "price": 31.36,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-125",
+    "name": "black item 125",
+    "price": 1.59,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-126",
+    "name": "blue item 126",
+    "price": 90.63,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-127",
+    "name": "red item 127",
+    "price": 51.71,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-128",
+    "name": "green item 128",
+    "price": 1.17,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-129",
+    "name": "red item 129",
+    "price": 78.76,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-130",
+    "name": "green item 130",
+    "price": 83.69,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-131",
+    "name": "blue item 131",
+    "price": 15.7,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-132",
+    "name": "white item 132",
+    "price": 7.82,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-133",
+    "name": "blue item 133",
+    "price": 50.84,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-134",
+    "name": "white item 134",
+    "price": 87.7,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-135",
+    "name": "blue item 135",
+    "price": 81.96,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-136",
+    "name": "white item 136",
+    "price": 24.71,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-137",
+    "name": "white item 137",
+    "price": 23.82,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-138",
+    "name": "white item 138",
+    "price": 38.67,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-139",
+    "name": "red item 139",
+    "price": 22.8,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-140",
+    "name": "black item 140",
+    "price": 74.95,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-141",
+    "name": "red item 141",
+    "price": 88.07,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-142",
+    "name": "blue item 142",
+    "price": 1.54,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-143",
+    "name": "white item 143",
+    "price": 88.68,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-144",
+    "name": "black item 144",
+    "price": 42.31,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-145",
+    "name": "green item 145",
+    "price": 34.62,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-146",
+    "name": "black item 146",
+    "price": 63.67,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-147",
+    "name": "blue item 147",
+    "price": 8.65,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-148",
+    "name": "red item 148",
+    "price": 99.25,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-149",
+    "name": "blue item 149",
+    "price": 50.87,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-150",
+    "name": "red item 150",
+    "price": 80.03,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-151",
+    "name": "blue item 151",
+    "price": 17.3,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-152",
+    "name": "blue item 152",
+    "price": 85.62,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-153",
+    "name": "black item 153",
+    "price": 77.4,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-154",
+    "name": "blue item 154",
+    "price": 15.06,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-155",
+    "name": "blue item 155",
+    "price": 76.19,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-156",
+    "name": "blue item 156",
+    "price": 64.38,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-157",
+    "name": "red item 157",
+    "price": 96.26,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-158",
+    "name": "white item 158",
+    "price": 43.89,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-159",
+    "name": "white item 159",
+    "price": 84.35,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-160",
+    "name": "blue item 160",
+    "price": 38.9,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-161",
+    "name": "black item 161",
+    "price": 5.06,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-162",
+    "name": "black item 162",
+    "price": 74.85,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-163",
+    "name": "green item 163",
+    "price": 69.18,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-164",
+    "name": "blue item 164",
+    "price": 20.8,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-165",
+    "name": "blue item 165",
+    "price": 56.42,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-166",
+    "name": "green item 166",
+    "price": 2.92,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-167",
+    "name": "blue item 167",
+    "price": 11.64,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-168",
+    "name": "white item 168",
+    "price": 13.51,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-169",
+    "name": "blue item 169",
+    "price": 8.9,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-170",
+    "name": "red item 170",
+    "price": 47.79,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-171",
+    "name": "blue item 171",
+    "price": 72.47,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-172",
+    "name": "green item 172",
+    "price": 62.16,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-173",
+    "name": "black item 173",
+    "price": 91.79,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-174",
+    "name": "red item 174",
+    "price": 9.1,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-175",
+    "name": "white item 175",
+    "price": 23.7,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-176",
+    "name": "red item 176",
+    "price": 91.12,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-177",
+    "name": "black item 177",
+    "price": 68.97,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-178",
+    "name": "blue item 178",
+    "price": 42.9,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-179",
+    "name": "green item 179",
+    "price": 50.28,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-180",
+    "name": "red item 180",
+    "price": 28.41,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-181",
+    "name": "green item 181",
+    "price": 83.01,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-182",
+    "name": "black item 182",
+    "price": 55.53,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-183",
+    "name": "green item 183",
+    "price": 90.74,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-184",
+    "name": "red item 184",
+    "price": 29.62,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-185",
+    "name": "blue item 185",
+    "price": 40.17,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-186",
+    "name": "white item 186",
+    "price": 34.11,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-187",
+    "name": "black item 187",
+    "price": 68.81,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-188",
+    "name": "black item 188",
+    "price": 45.27,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-189",
+    "name": "black item 189",
+    "price": 46.46,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-190",
+    "name": "green item 190",
+    "price": 83.47,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-191",
+    "name": "red item 191",
+    "price": 45.4,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-192",
+    "name": "black item 192",
+    "price": 74.04,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-193",
+    "name": "red item 193",
+    "price": 21.84,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-194",
+    "name": "black item 194",
+    "price": 97.2,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-195",
+    "name": "red item 195",
+    "price": 65.14,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-196",
+    "name": "black item 196",
+    "price": 41.7,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-197",
+    "name": "green item 197",
+    "price": 25.91,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-198",
+    "name": "black item 198",
+    "price": 14.92,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-199",
+    "name": "red item 199",
+    "price": 21.58,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-200",
+    "name": "blue item 200",
+    "price": 21.96,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-201",
+    "name": "red item 201",
+    "price": 17.29,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-202",
+    "name": "white item 202",
+    "price": 96.5,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-203",
+    "name": "blue item 203",
+    "price": 37.63,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-204",
+    "name": "red item 204",
+    "price": 89.06,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-205",
+    "name": "blue item 205",
+    "price": 52.83,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-206",
+    "name": "white item 206",
+    "price": 39.46,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-207",
+    "name": "red item 207",
+    "price": 68.47,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-208",
+    "name": "red item 208",
+    "price": 32.8,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-209",
+    "name": "red item 209",
+    "price": 43.14,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-210",
+    "name": "blue item 210",
+    "price": 38.15,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-211",
+    "name": "blue item 211",
+    "price": 69.9,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-212",
+    "name": "green item 212",
+    "price": 2.1,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-213",
+    "name": "green item 213",
+    "price": 82.21,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-214",
+    "name": "green item 214",
+    "price": 38.81,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-215",
+    "name": "blue item 215",
+    "price": 49.32,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-216",
+    "name": "white item 216",
+    "price": 31.68,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-217",
+    "name": "black item 217",
+    "price": 10.24,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-218",
+    "name": "black item 218",
+    "price": 9.9,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-219",
+    "name": "white item 219",
+    "price": 24.25,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-220",
+    "name": "red item 220",
+    "price": 31.16,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-221",
+    "name": "blue item 221",
+    "price": 19.54,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-222",
+    "name": "blue item 222",
+    "price": 32.24,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-223",
+    "name": "red item 223",
+    "price": 52.08,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-224",
+    "name": "blue item 224",
+    "price": 73.48,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-225",
+    "name": "red item 225",
+    "price": 13.81,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-226",
+    "name": "blue item 226",
+    "price": 69.84,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-227",
+    "name": "black item 227",
+    "price": 59.43,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-228",
+    "name": "red item 228",
+    "price": 9.07,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-229",
+    "name": "blue item 229",
+    "price": 89.72,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-230",
+    "name": "blue item 230",
+    "price": 60.67,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-231",
+    "name": "black item 231",
+    "price": 41.63,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-232",
+    "name": "black item 232",
+    "price": 6.71,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-233",
+    "name": "red item 233",
+    "price": 43.1,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-234",
+    "name": "white item 234",
+    "price": 56.55,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-235",
+    "name": "blue item 235",
+    "price": 8.14,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-236",
+    "name": "blue item 236",
+    "price": 49.72,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-237",
+    "name": "red item 237",
+    "price": 39.31,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-238",
+    "name": "black item 238",
+    "price": 64.32,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-239",
+    "name": "black item 239",
+    "price": 22.74,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-240",
+    "name": "red item 240",
+    "price": 50.69,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-241",
+    "name": "blue item 241",
+    "price": 53.35,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-242",
+    "name": "white item 242",
+    "price": 13.94,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-243",
+    "name": "black item 243",
+    "price": 27.2,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-244",
+    "name": "red item 244",
+    "price": 6.54,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-245",
+    "name": "green item 245",
+    "price": 70.88,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-246",
+    "name": "blue item 246",
+    "price": 14.77,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-247",
+    "name": "black item 247",
+    "price": 82.67,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-248",
+    "name": "green item 248",
+    "price": 22.77,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-249",
+    "name": "white item 249",
+    "price": 39.49,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-250",
+    "name": "blue item 250",
+    "price": 49.13,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-251",
+    "name": "blue item 251",
+    "price": 42.62,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-252",
+    "name": "black item 252",
+    "price": 41.53,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-253",
+    "name": "green item 253",
+    "price": 26.12,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-254",
+    "name": "blue item 254",
+    "price": 11.61,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-255",
+    "name": "green item 255",
+    "price": 84.12,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-256",
+    "name": "red item 256",
+    "price": 77.0,
+    "tags": [
+      "red",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-257",
+    "name": "red item 257",
+    "price": 78.78,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-258",
+    "name": "blue item 258",
+    "price": 7.61,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-259",
+    "name": "red item 259",
+    "price": 9.25,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-260",
+    "name": "red item 260",
+    "price": 61.98,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-261",
+    "name": "black item 261",
+    "price": 99.8,
+    "tags": [
+      "blue",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-262",
+    "name": "red item 262",
+    "price": 98.67,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-263",
+    "name": "green item 263",
+    "price": 7.13,
+    "tags": [
+      "blue",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-264",
+    "name": "green item 264",
+    "price": 8.23,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-265",
+    "name": "red item 265",
+    "price": 99.2,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-266",
+    "name": "blue item 266",
+    "price": 68.0,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-267",
+    "name": "white item 267",
+    "price": 52.15,
+    "tags": [
+      "red",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-268",
+    "name": "red item 268",
+    "price": 82.2,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-269",
+    "name": "red item 269",
+    "price": 67.87,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-270",
+    "name": "white item 270",
+    "price": 26.32,
+    "tags": [
+      "white",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-271",
+    "name": "green item 271",
+    "price": 66.17,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-272",
+    "name": "blue item 272",
+    "price": 51.39,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-273",
+    "name": "blue item 273",
+    "price": 93.81,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-274",
+    "name": "black item 274",
+    "price": 3.98,
+    "tags": [
+      "blue",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-275",
+    "name": "black item 275",
+    "price": 67.35,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-276",
+    "name": "black item 276",
+    "price": 26.65,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-277",
+    "name": "red item 277",
+    "price": 67.55,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-278",
+    "name": "black item 278",
+    "price": 27.63,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-279",
+    "name": "red item 279",
+    "price": 91.36,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-280",
+    "name": "red item 280",
+    "price": 94.85,
+    "tags": [
+      "white",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-281",
+    "name": "white item 281",
+    "price": 29.12,
+    "tags": [
+      "green",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-282",
+    "name": "blue item 282",
+    "price": 27.51,
+    "tags": [
+      "white",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-283",
+    "name": "red item 283",
+    "price": 18.82,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-284",
+    "name": "green item 284",
+    "price": 50.41,
+    "tags": [
+      "green",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-285",
+    "name": "black item 285",
+    "price": 52.53,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-286",
+    "name": "red item 286",
+    "price": 27.25,
+    "tags": [
+      "green",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-287",
+    "name": "white item 287",
+    "price": 33.13,
+    "tags": [
+      "black",
+      "green"
+    ]
+  },
+  {
+    "sku": "SKU-288",
+    "name": "white item 288",
+    "price": 36.73,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-289",
+    "name": "white item 289",
+    "price": 26.63,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-290",
+    "name": "red item 290",
+    "price": 25.48,
+    "tags": [
+      "green",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-291",
+    "name": "red item 291",
+    "price": 93.13,
+    "tags": [
+      "red",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-292",
+    "name": "red item 292",
+    "price": 64.87,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-293",
+    "name": "white item 293",
+    "price": 51.17,
+    "tags": [
+      "black",
+      "blue"
+    ]
+  },
+  {
+    "sku": "SKU-294",
+    "name": "white item 294",
+    "price": 41.83,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-295",
+    "name": "blue item 295",
+    "price": 74.2,
+    "tags": [
+      "white",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-296",
+    "name": "green item 296",
+    "price": 4.82,
+    "tags": [
+      "red",
+      "black"
+    ]
+  },
+  {
+    "sku": "SKU-297",
+    "name": "black item 297",
+    "price": 39.54,
+    "tags": [
+      "black",
+      "white"
+    ]
+  },
+  {
+    "sku": "SKU-298",
+    "name": "green item 298",
+    "price": 78.53,
+    "tags": [
+      "black",
+      "red"
+    ]
+  },
+  {
+    "sku": "SKU-299",
+    "name": "red item 299",
+    "price": 22.04,
+    "tags": [
+      "blue",
+      "black"
+    ]
+  }
+]

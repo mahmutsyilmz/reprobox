@@ -1,0 +1,274 @@
+format: 1
+name: rates
+app:
+  start:
+  - node
+  - server.js
+  ready:
+    http: /health
+  env:
+    PORT: ${PORT}
+    RATES_URL: ${mock.rates}
+mocks:
+  rates:
+  - method: GET
+    path: /eur
+    json:
+      field_01: text
+      field_02: 404
+      field_03: 74
+      field_04: 374
+      rate: 54.05
+      field_05: text
+      field_06: 38
+      field_07: null
+      field_08: text
+      field_09: null
+      field_10: 60
+      field_11: text
+      field_12: 645
+      field_13: null
+      field_14: text
+      field_15: text
+      field_16: null
+      field_17: 147
+      field_18: true
+      field_19: text
+      field_20: text
+      field_21: 381
+      field_22: 560
+      field_23: 577
+      field_24: text
+      field_25: null
+      field_26: true
+      field_27: null
+      field_28: true
+      field_29: text
+      field_30: text
+      field_31: true
+      field_32: null
+      field_33: true
+      field_34: null
+      field_35: 294
+      field_36: null
+      field_37: true
+      field_38: null
+      field_39: 431
+  - method: GET
+    path: /gbp
+    json:
+      field_01: true
+      field_02: true
+      field_03: null
+      field_04: null
+      field_05: 70
+      field_06: true
+      field_07: 485
+      field_08: true
+      field_09: null
+      field_10: null
+      field_11: true
+      field_12: null
+      field_13: text
+      field_14: 625
+      field_15: 505
+      field_16: true
+      field_17: text
+      field_18: null
+      field_19: null
+      field_20: text
+      field_21: null
+      field_22: true
+      field_23: text
+      field_24: null
+      field_25: true
+      field_26: null
+      field_27: null
+      field_28: text
+      field_29: 154
+      rate: 92.43
+      field_30: text
+      field_31: text
+      field_32: null
+      field_33: text
+      field_34: true
+      field_35: text
+      field_36: true
+      field_37: true
+      field_38: text
+      field_39: 707
+  - method: GET
+    path: /usd
+    json:
+      field_01: true
+      field_02: null
+      field_03: text
+      field_04: true
+      field_05: null
+      field_06: null
+      field_07: text
+      rate: null
+      field_08: text
+      field_09: 536
+      field_10: null
+      field_11: text
+      field_12: 623
+      field_13: text
+      field_14: text
+      field_15: 484
+      field_16: 569
+      field_17: null
+      field_18: 803
+      field_19: 904
+      field_20: text
+      field_21: 283
+      field_22: 790
+      field_23: null
+      field_24: 575
+      field_25: 778
+      field_26: true
+      field_27: text
+      field_28: true
+      field_29: null
+      field_30: text
+      field_31: true
+      field_32: text
+      field_33: null
+      field_34: null
+      field_35: null
+      field_36: true
+      field_37: text
+      field_38: 438
+      field_39: true
+  - method: GET
+    path: /chf
+    json:
+      field_01: null
+      field_02: null
+      field_03: null
+      field_04: null
+      field_05: text
+      field_06: text
+      field_07: text
+      field_08: true
+      field_09: 615
+      field_10: 104
+      field_11: text
+      field_12: 549
+      field_13: true
+      field_14: 628
+      field_15: text
+      rate: 92.63
+      field_16: null
+      field_17: true
+      field_18: true
+      field_19: true
+      field_20: 485
+      field_21: null
+      field_22: null
+      field_23: true
+      field_24: text
+      field_25: true
+      field_26: true
+      field_27: text
+      field_28: 528
+      field_29: true
+      field_30: 150
+      field_31: true
+      field_32: 658
+      field_33: true
+      field_34: true
+      field_35: text
+      field_36: text
+      field_37: true
+      field_38: text
+      field_39: text
+  - method: GET
+    path: /jpy
+    json:
+      field_01: text
+      field_02: null
+      field_03: 364
+      field_04: true
+      field_05: true
+      field_06: true
+      field_07: true
+      field_08: true
+      field_09: text
+      field_10: text
+      field_11: text
+      field_12: text
+      field_13: 494
+      field_14: true
+      field_15: 818
+      field_16: 854
+      field_17: null
+      field_18: text
+      field_19: text
+      field_20: true
+      field_21: null
+      field_22: null
+      field_23: 761
+      field_24: text
+      field_25: text
+      field_26: text
+      field_27: null
+      field_28: text
+      field_29: null
+      field_30: true
+      field_31: text
+      field_32: 21
+      field_33: 818
+      field_34: text
+      field_35: text
+      field_36: text
+      field_37: true
+      rate: 66.64
+      field_38: true
+      field_39: text
+steps:
+- id: s01
+  http:
+    method: GET
+    path: /price?currency=gbp&amount=32
+- id: s02
+  http:
+    method: GET
+    path: /price?currency=chf&amount=11
+- id: s03
+  http:
+    method: GET
+    path: /price?currency=gbp&amount=43
+- id: s04
+  http:
+    method: GET
+    path: /price?currency=chf&amount=15
+- id: s05
+  http:
+    method: GET
+    path: /price?currency=gbp&amount=11
+- id: s06
+  http:
+    method: GET
+    path: /price?currency=jpy&amount=46
+- id: s07
+  http:
+    method: GET
+    path: /price?currency=gbp&amount=28
+- id: s08
+  http:
+    method: GET
+    path: /price?currency=eur&amount=33
+- id: s09
+  http:
+    method: GET
+    path: /price?currency=jpy&amount=26
+- id: s10
+  http:
+    method: GET
+    path: /price?currency=usd&amount=22
+failure:
+- log_matches: 'TypeError: Cannot read properties of null'
+expect:
+- step: s10
+  status: 502

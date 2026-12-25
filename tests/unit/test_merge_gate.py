@@ -1,6 +1,7 @@
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import parse_qs
 
@@ -179,16 +180,41 @@ def test_reviewer_is_told_to_write_what_the_gate_reads() -> None:
     assert label < prompt.index(merge_gate.REVIEW_START)
 
 
-def test_only_review_comments_by_the_owner_start_the_gate() -> None:
+def merge_workflow() -> dict[Any, Any]:
     text = (ROOT / ".github" / "workflows" / "merge.yml").read_text("utf-8")
-    condition = yaml.safe_load(text)["jobs"]["gate"]["if"]
-    assert f"github.event.comment.user.login == '{merge_gate.OWNER}'" in condition
-    assert f"startsWith(github.event.comment.body, '{merge_gate.REVIEW_START}')" in condition
+    workflow: dict[Any, Any] = yaml.safe_load(text)
+    return workflow
+
+
+def gate_starts(
+    event: str, author: str = "", body: str = "", pull_request: dict[str, str] | None = None
+) -> bool:
+    """Evaluate the condition of the job; its syntax is Python's except for two operators."""
+    condition = merge_workflow()["jobs"]["gate"]["if"]
+    comment = SimpleNamespace(user=SimpleNamespace(login=author), body=body)
+    payload = SimpleNamespace(issue=SimpleNamespace(pull_request=pull_request), comment=comment)
+    names = {
+        "github": SimpleNamespace(event_name=event, event=payload),
+        "startsWith": str.startswith,
+    }
+    return bool(eval(condition.replace("||", "or").replace("&&", "and"), names))
+
+
+def test_only_review_comments_by_the_owner_on_a_pull_request_start_the_gate() -> None:
+    review, pull_request = PASSED["body"], {"url": "x"}
+    assert gate_starts("issue_comment", "mahmutsyilmz", review, pull_request)
+    assert not gate_starts("issue_comment", "someone-else", review, pull_request)
+    assert not gate_starts("issue_comment", "mahmutsyilmz", OTHER["body"], pull_request)
+    assert not gate_starts("issue_comment", "mahmutsyilmz", review, None)
+
+
+@pytest.mark.parametrize("event", ["workflow_run", "issues", "schedule", "workflow_dispatch"])
+def test_all_other_events_start_the_gate(event: str) -> None:
+    assert gate_starts(event)
 
 
 def test_workflow_never_runs_pull_request_code() -> None:
-    text = (ROOT / ".github" / "workflows" / "merge.yml").read_text("utf-8")
-    workflow = yaml.safe_load(text)
+    workflow = merge_workflow()
     triggers = workflow[True]  # YAML 1.1 reads the key `on` as true
     # Unlike `pull_request`, all of these run the workflow file that is on `main`.
     assert set(triggers) == {
@@ -202,8 +228,9 @@ def test_workflow_never_runs_pull_request_code() -> None:
     checkouts = [step for step in steps if step.get("uses", "").startswith("actions/checkout@")]
     assert [step["with"]["ref"] for step in checkouts] == ["main"]
     # Only the condition of the job may look at the event: its text comes from strangers.
-    assert "github.event" not in str(steps)
-    assert "github.head_ref" not in text
+    del workflow["jobs"]["gate"]["if"]
+    assert "github.event" not in str(workflow)
+    assert "github.head_ref" not in str(workflow)
 
 
 class FakeGitHub:

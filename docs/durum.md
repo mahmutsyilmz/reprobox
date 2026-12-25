@@ -14,7 +14,7 @@ Sıradaki iş, işaretsiz ilk görevdir. Görevi bitiren PR burada kendi satır�
 - [x] Görev 05: Süreç yönetimi
 - [x] Görev 06: Taklit servisler
 - [x] Görev 07: Adımlar ve ölçüt
-- [ ] Görev 08: Tek deneme
+- [x] Görev 08: Tek deneme
 - [ ] Görev 09: Güven, `init`, `run` (faz sonu, Mahmut bekler)
 
 ## Faz 2: Küçültme

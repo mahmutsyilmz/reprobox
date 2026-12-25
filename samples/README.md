@@ -11,3 +11,6 @@ the noise around it and the smallest possible reproduction are all known.
 
 Each folder holds `broken/`, `fixed/` and the package. `make_package.py` regenerates the
 package; edit the script, not its output.
+
+The `shop` server overrides `server_bind` on purpose. The standard `HTTPServer` does a reverse
+DNS lookup at start-up, which can stall for many seconds; it did so on macOS in CI.

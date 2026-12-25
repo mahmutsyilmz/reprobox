@@ -2,8 +2,10 @@
 
 import os
 import shutil
+import sys
 import tempfile
 import time
+import uuid
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -13,7 +15,14 @@ from pathlib import Path
 from reprobox.mocks import MockServer
 from reprobox.oracle import evaluate
 from reprobox.package import App, Bundle, Step
-from reprobox.process import AppProcess, child_env, free_port, run_command
+from reprobox.process import (
+    MARK,
+    AppProcess,
+    child_env,
+    free_port,
+    run_command,
+    stop_marked,
+)
 from reprobox.steps import SaveError, StepResult, execute_step, extract
 from reprobox.variables import MissingVariable, expand
 
@@ -34,6 +43,7 @@ class Attempt:
     reason: str  # why it is unresolved, otherwise empty
     results: Mapping[str, StepResult]  # of the steps that ran, also the one that went wrong
     log: str  # what the app wrote
+    never_ready: bool = False  # the app started, but did not get ready
 
 
 @dataclass(frozen=True)
@@ -45,6 +55,12 @@ class RunReport:
 
 class _Unresolved(Exception):  # noqa: N818 - an outcome, not an error of this program
     """Something went wrong that says nothing about the failure."""
+
+
+def _with_last_line(reason: str, output: str) -> str:
+    """Add the last line that is not blank: most programs say there what went wrong."""
+    last = output.strip().rpartition("\n")[2].strip()
+    return f"{reason}: {last}" if last else reason
 
 
 @contextmanager
@@ -66,6 +82,8 @@ class _Run:
     variables: dict[str, str] = field(default_factory=dict)
     results: dict[str, StepResult] = field(default_factory=dict)
     log: str = ""
+    never_ready: bool = False
+    mark: str = field(default_factory=lambda: uuid.uuid4().hex)
 
     def execute(self) -> None:
         mocks: list[MockServer] = []
@@ -103,7 +121,7 @@ class _Run:
     def _run_app(self, port: int) -> None:
         app = self.bundle.spec.app
         if app is None:
-            env = child_env({})
+            env = self._env({})
             self._run_setup(env)
             self._run_steps(None, env)
             return
@@ -111,14 +129,15 @@ class _Run:
             app = App.model_validate(
                 expand(app.model_dump(by_alias=True, exclude_unset=True), self.variables)
             )
-        env = child_env(app.env)
+        env = self._env(app.env)
         self._run_setup(env)
         process = AppProcess(app.start, self.app_dir, env, self.root / "app.log")
         try:
             with _blame("app"):
                 process.start()
             if not process.wait_ready(app.ready, port):
-                raise _Unresolved("app: not ready")
+                self.never_ready = True
+                raise _Unresolved(_with_last_line("app: not ready", process.log_text()))
             try:
                 self._run_steps(f"http://127.0.0.1:{port}", env)
             finally:
@@ -126,6 +145,9 @@ class _Run:
         finally:
             process.stop()
             self.log = process.log_text()
+
+    def _env(self, extra: Mapping[str, str]) -> dict[str, str]:
+        return {**child_env(extra), MARK: self.mark}
 
     def _run_setup(self, env: Mapping[str, str]) -> None:
         for number, command in enumerate(self.bundle.spec.setup, 1):
@@ -136,9 +158,8 @@ class _Run:
             if result.timed_out:
                 raise _Unresolved(f"{what}: timeout")
             if result.exit_code != 0:
-                last = result.output.strip().rpartition("\n")[2].strip()
-                detail = f": {last}" if last else ""
-                raise _Unresolved(f"{what}: exit code {result.exit_code}{detail}")
+                reason = f"{what}: exit code {result.exit_code}"
+                raise _Unresolved(_with_last_line(reason, result.output))
 
     def _run_steps(self, base_url: str | None, env: Mapping[str, str]) -> None:
         for step in self.bundle.spec.steps:
@@ -199,15 +220,25 @@ def attempt(bundle: Bundle, app_dir: Path) -> Attempt:
             run.execute()
         except _Unresolved as error:
             reason = str(error)
+        finally:
+            if sys.platform == "win32":  # elsewhere the session of a command finds them
+                stop_marked(run.mark)
     # First of all the failure itself: it may be the very thing that ended the attempt.
     if evaluate(bundle.spec.failure, run.results, run.log):
         return Attempt(Outcome.REPRODUCED, "", run.results, run.log)
     outcome = Outcome.UNRESOLVED if reason else Outcome.NOT_REPRODUCED
-    return Attempt(outcome, reason, run.results, run.log)
+    return Attempt(outcome, reason, run.results, run.log, run.never_ready)
 
 
 def run_many(bundle: Bundle, app_dir: Path, times: int = 10) -> RunReport:
-    """Repeat the attempt, each time from a clean start."""
-    attempts = tuple(attempt(bundle, app_dir) for _ in range(times))
+    """Repeat the attempt, each time from a clean start.
+
+    An app that does not get ready the first time is not tried again: each try can take long.
+    """
+    attempts: list[Attempt] = []
+    while len(attempts) < times:
+        attempts.append(attempt(bundle, app_dir))
+        if attempts[0].never_ready:
+            break
     reproduced = sum(item.outcome is Outcome.REPRODUCED for item in attempts)
-    return RunReport(attempts, reproduced, stable=0 < reproduced == len(attempts))
+    return RunReport(tuple(attempts), reproduced, stable=0 < reproduced == len(attempts))

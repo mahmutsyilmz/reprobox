@@ -171,6 +171,10 @@ def _run(package: Path, app_dir: Path, times: int, yes: bool) -> int:
     except KeyboardInterrupt:
         _say("UNRESOLVED: interrupted", sys.stdout)
         return EXIT_UNCLEAR
+    except Exception as error:
+        # Python would exit with 1, which means "not reproduced".
+        _say(f"UNRESOLVED: {type(error).__name__}: {error}", sys.stdout)
+        return EXIT_UNCLEAR
     return _report(report)
 
 

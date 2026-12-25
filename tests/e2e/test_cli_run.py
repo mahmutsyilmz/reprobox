@@ -233,6 +233,24 @@ def test_ctrl_c_during_the_run_is_unresolved(
     assert capsys.readouterr().out == "UNRESOLVED: interrupted\n"
 
 
+def test_an_unexpected_error_is_not_taken_for_not_reproduced(
+    app: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    serve = (
+        "import http.server, os, socketserver; socketserver.TCPServer(('127.0.0.1',"
+        " int(os.environ['PORT'])), http.server.SimpleHTTPRequestHandler).serve_forever()"
+    )
+    package = write(
+        tmp_path / "p",
+        app={"start": python(serve), "ready": {"http": "/"}, "env": {"PORT": "${PORT}"}},
+        steps=[{"id": "only", "http": {"path": "/"}, "timeout": 1e308}],
+    )
+    assert run(package, app, "--yes") == 2
+    output = capsys.readouterr().out
+    assert output.startswith("UNRESOLVED: OverflowError: ")
+    assert output.count("\n") == 1
+
+
 def test_default_is_ten_times_in_the_current_folder(
     app: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

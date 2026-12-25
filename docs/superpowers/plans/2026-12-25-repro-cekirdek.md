@@ -83,9 +83,9 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 | `stop_requested=True` | `skip` |
 | yazar `mahmutsyilmz` değil, ya da taban `main` değil | `skip` |
 | `behind_by=1` | `skip` |
-| dal `claude/gorev-NN` biçiminde değil | `ask` |
+| dal `claude/gorev-NN` biçiminde değil ya da NN planda yok | `ask` |
 | dal bir faz sonu: `gorev-03`, `gorev-09`, `gorev-14`, `gorev-15` | `ask` |
-| korunan dosya: `CLAUDE.md`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
+| korunan dosya: `CLAUDE.md`, `.mcp.json`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
 
 - [ ] `decide` ve GitHub'dan veriyi okuyan `main()` işlevini uygula. `main()`: `merge` → `PUT /repos/{repo}/pulls/{n}/merge` (`sha` ile, `squash`); `ask` → bir kez `@mahmutsyilmz` yorumu ve `mahmut-bekliyor` etiketi. `stop_requested`: `mahmutsyilmz` tarafından açılmış, açık, `dur` etiketli issue.
 - [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed) ve `status`. İkisi de `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
@@ -141,6 +141,8 @@ class MissingVariable(Exception): name: str
 def expand(value: Any, variables: Mapping[str, str]) -> Any   # ${AD}; $${ → düz ${
 ```
 
+Paket klasöründe tanım dosyasının adı `repro.yaml`'dır.
+
 `json` pydantic'te ad çakışması yapar; alan `json_`, takma ad `json`. "Verilmedi" ile `null` ayrımı `model_fields_set` ile yapılır.
 
 - [ ] Reddedilen durumlar için test (hepsi `PackageError`, mesajda alan adı geçer): bilinmeyen alan; `format: 2` (mesajda `format 2 is not supported`); adımda `http` ve `run` ikisi birden ya da hiçbiri; `http` adımı var ama `app` yok; tekrarlanan adım kimliği; ölçütte olmayan adım; `status`, `body_contains` ya da `exit_code` olup `step` olmayan ölçüt; boş `failure`; `../x` ya da mutlak dosya yolu; pakette olmayan dosya.
@@ -168,7 +170,7 @@ class AppProcess:
     def log_text(self) -> str                               # utf-8, errors="replace"
 ```
 
-- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
+- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; portu alıp dinlemeyen uygulamada `wait_ready` süresini aşmaz (her yoklamanın bağlantı süresi en çok 0,25 sn; Windows kapalı porta bağlanmayı yoksa 2 sn dener ve bu her küçültme denemesine eklenir); zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
 - [ ] Uygula. Geçen ortam değişkenleri: `PATH PATHEXT SYSTEMROOT SYSTEMDRIVE WINDIR COMSPEC TEMP TMP TMPDIR HOME USERPROFILE APPDATA LOCALAPPDATA LANG LC_ALL`. `argv[0]` `shutil.which` ile çözülür (Windows'ta `npm.cmd`). Ağaç `psutil.Process.children(recursive=True)` ile kapatılır: önce `terminate`, 3 saniye sonra `kill`.
 - [ ] Commit: `feat: process control`.
 
@@ -179,6 +181,7 @@ class AppProcess:
 **Produces:** `class MockServer: __init__(self, routes: Sequence[MockRoute]); start(self) -> str  # "http://127.0.0.1:PORT"; stop(self) -> None; unmatched: list[str]`
 
 - [ ] Testler: eşleşen yol verilen durum, başlık ve JSON'u döner; `json: null` gövdesi `null` olur; aynı yol iki kez yazılmışsa sırayla döner, sonra sonuncusu tekrarlanır; eşleşmeyen istek 501 ve `repro: no mock for GET /x`, `unmatched == ["GET /x"]`; sorgu metni eşleşmede dikkate alınmaz.
+- [ ] Test: `socket.getfqdn` hata fırlatırken de `start()` çalışır. `HTTPServer.server_bind` açılırken ters DNS sorar; macOS'ta bu 20 saniyeyi aşıyor (Görev 3'te CI'da görüldü), bu yüzden `server_bind` ezilir.
 - [ ] `ThreadingHTTPServer` ile uygula. Commit: `feat: mock servers`.
 
 ### Görev 7: Adımlar ve ölçüt
@@ -219,7 +222,7 @@ def run_many(bundle: Bundle, app_dir: Path, times: int = 10) -> RunReport
 Karar sırası: ölçüt sağlanıyorsa `REPRODUCED`; değilse herhangi bir hazırlık, başlatma, `save`, değişken ya da adım hatası varsa `UNRESOLVED`; değilse `NOT_REPRODUCED`. İlk hatalı adımda durulur. Son adımdan sonra 0,2 sn beklenir, uygulama kapatılır, log ondan sonra okunur.
 
 - [ ] Testler: `shop` → `REPRODUCED`; `rates` süreç çökmesine rağmen `REPRODUCED`; `shop/fixed` → `NOT_REPRODUCED`; başarısız `setup`, hazır olmayan uygulama ve tanımsız değişken → `UNRESOLVED` ve `reason` sebebi adıyla söyler; her durumda `WORK` silinir ve süreç kalmaz; `copy: true` ile kaynak klasör değişmez; art arda iki deneme birbirinin verisini görmez.
-- [ ] Değişkenler: `WORK`, `PORT`, `mock.<ad>` ve `save` edilenler. `setup`, uygulama ve `run` adımları `app_dir` içinde çalışır.
+- [ ] Değişkenler: `WORK`, `PORT`, `mock.<ad>` ve `save` edilenler. `setup`, uygulama ve `run` adımları `app_dir` içinde çalışır ve üçü de `app.env`'i alır (`app` yoksa yalnızca `child_env`).
 - [ ] Uygula. Commit: `feat: isolated attempts`.
 
 ### Görev 9: Güven, `init`, `run` (faz sonu)

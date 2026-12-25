@@ -1,0 +1,1280 @@
+format: 1
+name: shop
+app:
+  start:
+  - python
+  - app.py
+  ready:
+    http: /health
+  env:
+    PORT: ${PORT}
+    DB_PATH: ${WORK}/shop.db
+files:
+- seed/products.json
+setup:
+- - python
+  - load.py
+  - ${WORK}/seed/products.json
+steps:
+- id: s001
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-227
+      qty: 5
+  save:
+    order_s001: $.id
+- id: s002
+  http:
+    method: GET
+    path: /products/SKU-066
+- id: s003
+  http:
+    method: POST
+    path: /orders/${order_s001}/pay
+- id: s004
+  http:
+    method: GET
+    path: /products/SKU-259
+- id: s005
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-069
+      qty: 1
+  save:
+    order_s005: $.id
+- id: s006
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-056
+      qty: 2
+  save:
+    order_s006: $.id
+- id: s007
+  http:
+    method: POST
+    path: /orders/${order_s006}/cancel
+- id: s008
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-084
+      qty: 2
+  save:
+    order_s008: $.id
+- id: s009
+  http:
+    method: POST
+    path: /orders/${order_s008}/cancel
+- id: s010
+  http:
+    method: POST
+    path: /orders/${order_s005}/cancel
+- id: s011
+  http:
+    method: GET
+    path: /products/SKU-258
+- id: s012
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-246
+      qty: 2
+  save:
+    order_s012: $.id
+- id: s013
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-121
+      qty: 3
+  save:
+    order_s013: $.id
+- id: s014
+  http:
+    method: POST
+    path: /orders/${order_s012}/pay
+- id: s015
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-143
+      qty: 3
+  save:
+    order_s015: $.id
+- id: s016
+  http:
+    method: GET
+    path: /products/SKU-135
+- id: s017
+  http:
+    method: POST
+    path: /orders/${order_s013}/cancel
+- id: s018
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-267
+      qty: 5
+  save:
+    order_s018: $.id
+- id: s019
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-129
+      qty: 5
+  save:
+    order_s019: $.id
+- id: s020
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-191
+      qty: 3
+  save:
+    order_s020: $.id
+- id: s021
+  http:
+    method: POST
+    path: /orders/${order_s019}/pay
+- id: s022
+  http:
+    method: POST
+    path: /orders/${order_s015}/cancel
+- id: s023
+  http:
+    method: POST
+    path: /orders/${order_s018}/cancel
+- id: s024
+  http:
+    method: GET
+    path: /products/SKU-137
+- id: s025
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-000
+      qty: 1
+  save:
+    order_s025: $.id
+- id: s026
+  http:
+    method: POST
+    path: /orders/${order_s025}/cancel
+- id: s027
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-024
+      qty: 2
+  save:
+    order_s027: $.id
+- id: s028
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-023
+      qty: 1
+  save:
+    order_s028: $.id
+- id: s029
+  http:
+    method: POST
+    path: /orders/${order_s028}/cancel
+- id: s030
+  http:
+    method: POST
+    path: /orders/${order_s027}/pay
+- id: s031
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-068
+      qty: 2
+  save:
+    order_s031: $.id
+- id: s032
+  http:
+    method: POST
+    path: /orders/${order_s031}/pay
+- id: s033
+  http:
+    method: POST
+    path: /orders/${order_s020}/pay
+- id: s034
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-032
+      qty: 2
+  save:
+    order_s034: $.id
+- id: s035
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-206
+      qty: 3
+  save:
+    order_s035: $.id
+- id: s036
+  http:
+    method: GET
+    path: /products/SKU-288
+- id: s037
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-297
+      qty: 4
+  save:
+    order_s037: $.id
+- id: s038
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-253
+      qty: 2
+  save:
+    order_s038: $.id
+- id: s039
+  http:
+    method: POST
+    path: /orders/${order_s034}/pay
+- id: s040
+  http:
+    method: POST
+    path: /orders/${order_s035}/cancel
+- id: s041
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-137
+      qty: 2
+  save:
+    order_s041: $.id
+- id: s042
+  http:
+    method: POST
+    path: /orders/${order_s037}/pay
+- id: s043
+  http:
+    method: POST
+    path: /orders/${order_s038}/pay
+- id: s044
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-266
+      qty: 5
+  save:
+    order_s044: $.id
+- id: s045
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-213
+      qty: 5
+  save:
+    order_s045: $.id
+- id: s046
+  http:
+    method: POST
+    path: /orders/${order_s045}/pay
+- id: s047
+  http:
+    method: POST
+    path: /orders/${order_s044}/cancel
+- id: s048
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-003
+      qty: 4
+  save:
+    order_s048: $.id
+- id: s049
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-239
+      qty: 1
+  save:
+    order_s049: $.id
+- id: s050
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-115
+      qty: 1
+  save:
+    order_s050: $.id
+- id: s051
+  http:
+    method: POST
+    path: /orders/${order_s050}/pay
+- id: s052
+  http:
+    method: POST
+    path: /orders/${order_s049}/pay
+- id: s053
+  http:
+    method: POST
+    path: /orders/${order_s048}/cancel
+- id: s054
+  http:
+    method: GET
+    path: /products/SKU-111
+- id: s055
+  http:
+    method: GET
+    path: /products/SKU-260
+- id: s056
+  http:
+    method: GET
+    path: /products/SKU-133
+- id: s057
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-103
+      qty: 2
+  save:
+    order_s057: $.id
+- id: s058
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-200
+      qty: 3
+  save:
+    order_s058: $.id
+- id: s059
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-275
+      qty: 4
+  save:
+    order_s059: $.id
+- id: s060
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-003
+      qty: 1
+  save:
+    order_s060: $.id
+- id: s061
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-293
+      qty: 3
+  save:
+    order_s061: $.id
+- id: s062
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-039
+      qty: 5
+  save:
+    order_s062: $.id
+- id: s063
+  http:
+    method: GET
+    path: /products/SKU-013
+- id: s064
+  http:
+    method: POST
+    path: /orders/${order_s061}/pay
+- id: s065
+  http:
+    method: POST
+    path: /orders/${order_s058}/pay
+- id: s066
+  http:
+    method: POST
+    path: /orders/${order_s059}/pay
+- id: s067
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-033
+      qty: 5
+  save:
+    order_s067: $.id
+- id: s068
+  http:
+    method: GET
+    path: /products/SKU-274
+- id: s069
+  http:
+    method: GET
+    path: /products/SKU-197
+- id: s070
+  http:
+    method: POST
+    path: /orders/${order_s060}/pay
+- id: s071
+  http:
+    method: POST
+    path: /orders/${order_s057}/pay
+- id: s072
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-148
+      qty: 4
+  save:
+    order_s072: $.id
+- id: s073
+  http:
+    method: POST
+    path: /orders/${order_s062}/pay
+- id: s074
+  http:
+    method: POST
+    path: /orders/${order_s072}/cancel
+- id: s075
+  http:
+    method: POST
+    path: /orders/${order_s067}/cancel
+- id: s076
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-024
+      qty: 3
+  save:
+    order_s076: $.id
+- id: s077
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-258
+      qty: 4
+  save:
+    order_s077: $.id
+- id: s078
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-015
+      qty: 4
+  save:
+    order_s078: $.id
+- id: s079
+  http:
+    method: POST
+    path: /orders/${order_s078}/pay
+- id: s080
+  http:
+    method: POST
+    path: /orders/${order_s076}/pay
+- id: s081
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-295
+      qty: 3
+  save:
+    order_s081: $.id
+- id: s082
+  http:
+    method: POST
+    path: /orders/${order_s077}/pay
+- id: s083
+  http:
+    method: POST
+    path: /orders/${order_s081}/pay
+- id: s084
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-048
+      qty: 4
+  save:
+    order_s084: $.id
+- id: s085
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-254
+      qty: 5
+  save:
+    order_s085: $.id
+- id: s086
+  http:
+    method: POST
+    path: /orders/${order_s085}/pay
+- id: s087
+  http:
+    method: POST
+    path: /orders/${order_s084}/pay
+- id: s088
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-056
+      qty: 1
+  save:
+    order_s088: $.id
+- id: s089
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-288
+      qty: 1
+  save:
+    order_s089: $.id
+- id: s090
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-206
+      qty: 4
+  save:
+    order_s090: $.id
+- id: s091
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-217
+      qty: 1
+  save:
+    order_s091: $.id
+- id: s092
+  http:
+    method: POST
+    path: /orders/${order_s090}/cancel
+- id: s093
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-087
+      qty: 4
+  save:
+    order_s093: $.id
+- id: s094
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-236
+      qty: 2
+  save:
+    order_s094: $.id
+- id: s095
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-017
+      qty: 3
+  save:
+    order_s095: $.id
+- id: s096
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-231
+      qty: 5
+  save:
+    order_s096: $.id
+- id: s097
+  http:
+    method: GET
+    path: /products/SKU-225
+- id: s098
+  http:
+    method: GET
+    path: /products/SKU-118
+- id: s099
+  http:
+    method: POST
+    path: /orders/${order_s093}/pay
+- id: s100
+  http:
+    method: GET
+    path: /products/SKU-079
+- id: s101
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-168
+      qty: 5
+  save:
+    order_s101: $.id
+- id: s102
+  http:
+    method: GET
+    path: /products/SKU-168
+- id: s103
+  http:
+    method: GET
+    path: /products/SKU-052
+- id: s104
+  http:
+    method: POST
+    path: /orders/${order_s096}/pay
+- id: s105
+  http:
+    method: POST
+    path: /orders/${order_s089}/pay
+- id: s106
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-223
+      qty: 3
+  save:
+    order_s106: $.id
+- id: s107
+  http:
+    method: POST
+    path: /orders/${order_s106}/pay
+- id: s108
+  http:
+    method: POST
+    path: /orders/${order_s095}/cancel
+- id: s109
+  http:
+    method: POST
+    path: /orders/${order_s101}/cancel
+- id: s110
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-152
+      qty: 4
+  save:
+    order_s110: $.id
+- id: s111
+  http:
+    method: POST
+    path: /orders/${order_s094}/cancel
+- id: s112
+  http:
+    method: POST
+    path: /orders/${order_s088}/cancel
+- id: s113
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-216
+      qty: 2
+  save:
+    order_s113: $.id
+- id: s114
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-299
+      qty: 2
+  save:
+    order_s114: $.id
+- id: s115
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-233
+      qty: 4
+  save:
+    order_s115: $.id
+- id: s116
+  http:
+    method: POST
+    path: /orders/${order_s091}/cancel
+- id: s117
+  http:
+    method: POST
+    path: /orders/${order_s115}/pay
+- id: s118
+  http:
+    method: POST
+    path: /orders/${order_s041}/cancel
+- id: s119
+  http:
+    method: POST
+    path: /orders/${order_s113}/cancel
+- id: s120
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-210
+      qty: 5
+  save:
+    order_s120: $.id
+- id: s121
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-093
+      qty: 3
+  save:
+    order_s121: $.id
+- id: s122
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-251
+      qty: 1
+  save:
+    order_s122: $.id
+- id: s123
+  http:
+    method: POST
+    path: /orders/${order_s122}/pay
+- id: s124
+  http:
+    method: POST
+    path: /orders/${order_s114}/cancel
+- id: s125
+  http:
+    method: POST
+    path: /orders/${order_s121}/cancel
+- id: s126
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-263
+      qty: 1
+  save:
+    order_s126: $.id
+- id: s127
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-268
+      qty: 3
+  save:
+    order_s127: $.id
+- id: s128
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-107
+      qty: 2
+  save:
+    order_s128: $.id
+- id: s129
+  http:
+    method: POST
+    path: /orders/${order_s110}/cancel
+- id: s130
+  http:
+    method: GET
+    path: /products/SKU-196
+- id: s131
+  http:
+    method: POST
+    path: /orders/${order_s120}/pay
+- id: s132
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-181
+      qty: 5
+  save:
+    order_s132: $.id
+- id: s133
+  http:
+    method: POST
+    path: /orders/${order_s127}/cancel
+- id: s134
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-270
+      qty: 2
+  save:
+    order_s134: $.id
+- id: s135
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-237
+      qty: 2
+  save:
+    order_s135: $.id
+- id: s136
+  http:
+    method: POST
+    path: /orders/${order_s126}/pay
+- id: s137
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-115
+      qty: 2
+  save:
+    order_s137: $.id
+- id: s138
+  http:
+    method: POST
+    path: /orders/${order_s135}/cancel
+- id: s139
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-064
+      qty: 4
+  save:
+    order_s139: $.id
+- id: s140
+  http:
+    method: POST
+    path: /orders/${order_s132}/cancel
+- id: s141
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-219
+      qty: 2
+  save:
+    order_s141: $.id
+- id: s142
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-144
+      qty: 3
+  save:
+    order_s142: $.id
+- id: s143
+  http:
+    method: POST
+    path: /orders/${order_s137}/cancel
+- id: s144
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-043
+      qty: 3
+  save:
+    order_s144: $.id
+- id: s145
+  http:
+    method: POST
+    path: /orders/${order_s139}/cancel
+- id: s146
+  http:
+    method: POST
+    path: /orders/${order_s144}/cancel
+- id: s147
+  http:
+    method: GET
+    path: /products/SKU-177
+- id: s148
+  http:
+    method: GET
+    path: /products/SKU-005
+- id: s149
+  http:
+    method: POST
+    path: /orders/${order_s128}/cancel
+- id: s150
+  http:
+    method: POST
+    path: /orders/${order_s134}/pay
+- id: s151
+  http:
+    method: GET
+    path: /products/SKU-232
+- id: s152
+  http:
+    method: POST
+    path: /orders/${order_s141}/pay
+- id: s153
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-085
+      qty: 5
+  save:
+    order_s153: $.id
+- id: s154
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-046
+      qty: 5
+  save:
+    order_s154: $.id
+- id: s155
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-101
+      qty: 4
+  save:
+    order_s155: $.id
+- id: s156
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-225
+      qty: 1
+  save:
+    order_s156: $.id
+- id: s157
+  http:
+    method: GET
+    path: /products/SKU-119
+- id: s158
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-286
+      qty: 1
+  save:
+    order_s158: $.id
+- id: s159
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-252
+      qty: 2
+  save:
+    order_s159: $.id
+- id: s160
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-003
+      qty: 2
+  save:
+    order_s160: $.id
+- id: s161
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-289
+      qty: 4
+  save:
+    order_s161: $.id
+- id: s162
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-192
+      qty: 4
+  save:
+    order_s162: $.id
+- id: s163
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-038
+      qty: 2
+  save:
+    order_s163: $.id
+- id: s164
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-014
+      qty: 1
+  save:
+    order_s164: $.id
+- id: s165
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-170
+      qty: 1
+  save:
+    order_s165: $.id
+- id: s166
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-073
+      qty: 1
+  save:
+    order_s166: $.id
+- id: s167
+  http:
+    method: POST
+    path: /orders/${order_s159}/pay
+- id: s168
+  http:
+    method: POST
+    path: /orders/${order_s164}/cancel
+- id: s169
+  http:
+    method: POST
+    path: /orders/${order_s162}/pay
+- id: s170
+  http:
+    method: POST
+    path: /orders/${order_s158}/cancel
+- id: s171
+  http:
+    method: POST
+    path: /orders/${order_s142}/cancel
+- id: s172
+  http:
+    method: POST
+    path: /orders/${order_s165}/cancel
+- id: s173
+  http:
+    method: POST
+    path: /orders/${order_s160}/cancel
+- id: s174
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-060
+      qty: 3
+  save:
+    order_s174: $.id
+- id: s175
+  http:
+    method: POST
+    path: /orders/${order_s161}/pay
+- id: s176
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-020
+      qty: 4
+  save:
+    order_s176: $.id
+- id: s177
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-280
+      qty: 5
+  save:
+    order_s177: $.id
+- id: s178
+  http:
+    method: POST
+    path: /orders/${order_s163}/pay
+- id: s179
+  http:
+    method: POST
+    path: /orders/${order_s156}/cancel
+- id: s180
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-257
+      qty: 5
+  save:
+    order_s180: $.id
+- id: s181
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-042
+      qty: 2
+  save:
+    order_s181: $.id
+- id: s182
+  http:
+    method: POST
+    path: /orders/${order_s180}/pay
+- id: s183
+  http:
+    method: POST
+    path: /orders/${order_s155}/pay
+- id: s184
+  http:
+    method: GET
+    path: /products/SKU-006
+- id: s185
+  http:
+    method: POST
+    path: /orders/${order_s181}/pay
+- id: s186
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-132
+      qty: 3
+  save:
+    order_s186: $.id
+- id: s187
+  http:
+    method: POST
+    path: /orders/${order_s153}/cancel
+- id: s188
+  http:
+    method: POST
+    path: /orders/${order_s177}/pay
+- id: s189
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-060
+      qty: 4
+  save:
+    order_s189: $.id
+- id: s190
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-229
+      qty: 1
+  save:
+    order_s190: $.id
+- id: s191
+  http:
+    method: POST
+    path: /orders/${order_s176}/pay
+- id: s192
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-052
+      qty: 1
+  save:
+    order_s192: $.id
+- id: s193
+  http:
+    method: GET
+    path: /products/SKU-077
+- id: s194
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-004
+      qty: 1
+  save:
+    order_s194: $.id
+- id: s195
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-111
+      qty: 1
+  save:
+    order_s195: $.id
+- id: s196
+  http:
+    method: POST
+    path: /orders/${order_s154}/cancel
+- id: s197
+  http:
+    method: GET
+    path: /products/SKU-095
+- id: s198
+  http:
+    method: POST
+    path: /orders
+    json:
+      sku: SKU-074
+      qty: 1
+  save:
+    order_s198: $.id
+- id: s199
+  http:
+    method: POST
+    path: /orders/${order_s198}/cancel
+- id: s200
+  http:
+    method: POST
+    path: /orders/${order_s041}/pay
+failure:
+- step: s200
+  status: 500
+- log_matches: 'ValueError: negative reservation'
+expect:
+- step: s200
+  status: 409

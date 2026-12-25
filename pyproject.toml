@@ -41,6 +41,7 @@ allowed-confusables = ["ı"] # Turkish text for the owner
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
+"samples/**" = ["S"]
 
 [tool.mypy]
 strict = true

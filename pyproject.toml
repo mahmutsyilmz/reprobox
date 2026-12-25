@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reprobox"
+dynamic = ["version"]
+description = "Reproduce, shrink and verify application bugs from a portable package"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Mahmut", email = "76407205+mahmutsyilmz@users.noreply.github.com" }]
+dependencies = ["pydantic>=2", "PyYAML>=6", "psutil>=7"]
+
+[project.scripts]
+repro = "reprobox.cli:main"
+
+[project.urls]
+Repository = "https://github.com/mahmutsyilmz/reprobox"
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8", "ruff>=0.12", "types-psutil>=7", "types-PyYAML>=6"]
+
+[tool.hatch.version]
+path = "src/reprobox/__init__.py"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "scripts"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "N", "PTH", "RUF", "S", "SIM", "UP", "W"]
+allowed-confusables = ["ı"] # Turkish text for the owner
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"

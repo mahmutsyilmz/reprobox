@@ -1,0 +1,36 @@
+name: merge
+
+# Every trigger here runs the version of this file and of the gate that is on `main`.
+# Pull request code is never checked out.
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  status:
+  issues:
+    types: [closed, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: merge
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 scripts/merge_gate.py
+        env:
+          GH_TOKEN: ${{ github.token }}

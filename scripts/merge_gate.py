@@ -25,6 +25,8 @@ WAITING_LABEL = "mahmut-bekliyor"
 
 # Cloud sessions may not write commit statuses, so the reviewer adds a label. A label belongs
 # to the pull request and not to a commit; the first line of the review comment names the commit.
+# A label left from an older commit is harmless for that reason. It is never removed here: the
+# reviewer adds it before the comment, and a run in between would take the new label away.
 REVIEW_START = "[ajan] İncelenen commit"
 CLEAN_REVIEW = "[ajan] İncelenen commit {sha}: geçti"
 
@@ -159,6 +161,14 @@ def _ask_owner(repo: str, pull: Mapping[str, Any], reason: str, api: Api) -> Non
     api("POST", f"{issue}/labels", {"labels": [WAITING_LABEL]})
 
 
+def _delete_branch(repo: str, branch: str, api: Api) -> None:
+    # GitHub's own "delete branch on merge" did not act on a merge by this workflow (#4).
+    try:
+        api("DELETE", f"repos/{repo}/git/refs/heads/{branch}")
+    except RuntimeError as error:
+        print(f"branch `{branch}` was not deleted: {error}")
+
+
 def run(repo: str, api: Api) -> None:
     stops = api("GET", f"repos/{repo}/issues?state=open&labels={STOP_LABEL}&creator={OWNER}")
     for listed in api("GET", f"repos/{repo}/pulls?state=open&base={BASE}&per_page=100"):
@@ -166,16 +176,13 @@ def run(repo: str, api: Api) -> None:
         # Anyone can open a pull request here; do not spend API calls on strangers.
         if pull["draft"] or pull["user"]["login"] != OWNER:
             continue
-        loaded = _load(repo, pull, api)
-        decision, reason = decide(loaded, stop_requested=bool(stops))
+        decision, reason = decide(_load(repo, pull, api), stop_requested=bool(stops))
         print(f"#{pull['number']}: {decision} ({reason})")
-        if loaded.labelled and loaded.review != "clean":
-            # Adding a label that is already there raises no event, so a stale one would hide
-            # the next clean review from the workflow.
-            api("DELETE", f"repos/{repo}/issues/{pull['number']}/labels/{CLEAN_LABEL}")
         if decision == "merge":
             body = {"sha": pull["head"]["sha"], "merge_method": "squash"}
             api("PUT", f"repos/{repo}/pulls/{pull['number']}/merge", body)
+            # `decide` merges nothing but `claude/gorev-NN`, so no other branch gets here.
+            _delete_branch(repo, pull["head"]["ref"], api)
         elif decision == "ask":
             _ask_owner(repo, pull, reason, api)
 

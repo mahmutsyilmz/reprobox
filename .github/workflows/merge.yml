@@ -1,16 +1,19 @@
 name: merge
 
 # Every trigger here runs the version of this file and of the gate that is on `main`.
-# Pull request code is never checked out. A new commit starts the gate too: it removes the
-# review label that belongs to an older commit.
+# Pull request code is never checked out. `ci` and the review end in any order, so the end of
+# `ci` and the review comment both start the gate. `pull_request_target` is left out because
+# GitHub blocks it in public repositories by default. The hourly run catches missed events.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
-  pull_request_target:
-    types: [labeled, synchronize]
+  issue_comment:
+    types: [created]
   issues:
     types: [closed, unlabeled]
+  schedule:
+    - cron: "41 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,12 +22,19 @@ permissions:
   issues: write
   checks: read
 
-concurrency:
-  group: merge
-  cancel-in-progress: false
-
 jobs:
   gate:
+    # Anyone can comment here; only a review comment by the owner's account starts the gate.
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request &&
+      github.event.comment.user.login == 'mahmutsyilmz' &&
+      startsWith(github.event.comment.body, '[ajan] İncelenen commit'))
+    # Set on the job and not on the workflow: a run waiting in the group is replaced by the
+    # next one, and that must not be a comment that is skipped anyway.
+    concurrency:
+      group: merge
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

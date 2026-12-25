@@ -174,7 +174,16 @@ def test_reviewer_is_told_to_write_what_the_gate_reads() -> None:
     lines = [line.strip() for line in prompt.splitlines()]
     assert merge_gate.CLEAN_REVIEW.format(sha="<SHA>") in lines
     assert merge_gate.REVIEW_START in merge_gate.CLEAN_REVIEW
-    assert f"labels[]={merge_gate.CLEAN_LABEL}" in prompt
+    # The comment starts the gate, so the label has to be there before it.
+    label = prompt.index(f"labels[]={merge_gate.CLEAN_LABEL}")
+    assert label < prompt.index(merge_gate.REVIEW_START)
+
+
+def test_only_review_comments_by_the_owner_start_the_gate() -> None:
+    text = (ROOT / ".github" / "workflows" / "merge.yml").read_text("utf-8")
+    condition = yaml.safe_load(text)["jobs"]["gate"]["if"]
+    assert f"github.event.comment.user.login == '{merge_gate.OWNER}'" in condition
+    assert f"startsWith(github.event.comment.body, '{merge_gate.REVIEW_START}')" in condition
 
 
 def test_workflow_never_runs_pull_request_code() -> None:
@@ -184,19 +193,16 @@ def test_workflow_never_runs_pull_request_code() -> None:
     # Unlike `pull_request`, all of these run the workflow file that is on `main`.
     assert set(triggers) == {
         "workflow_run",
-        "pull_request_target",
+        "issue_comment",
         "issues",
+        "schedule",
         "workflow_dispatch",
     }
-    assert set(triggers["pull_request_target"]["types"]) == {"labeled", "synchronize"}
-    checkouts = [
-        step
-        for job in workflow["jobs"].values()
-        for step in job["steps"]
-        if step.get("uses", "").startswith("actions/checkout@")
-    ]
+    steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
+    checkouts = [step for step in steps if step.get("uses", "").startswith("actions/checkout@")]
     assert [step["with"]["ref"] for step in checkouts] == ["main"]
-    assert "github.event" not in text
+    # Only the condition of the job may look at the event: its text comes from strangers.
+    assert "github.event" not in str(steps)
     assert "github.head_ref" not in text
 
 
@@ -209,6 +215,7 @@ class FakeGitHub:
         self.comments: list[dict[str, Any]] = overrides.pop("comments", [PASSED])
         self.stop_issues: list[dict[str, Any]] = overrides.pop("stop_issues", [])
         self.check_app: str = overrides.pop("check_app", "github-actions")
+        self.failing: str = overrides.pop("failing", "")
         self.pull = {
             "number": 7,
             "draft": False,
@@ -223,6 +230,8 @@ class FakeGitHub:
     def __call__(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:
         if method != "GET":
             self.writes.append((method, path, body or {}))
+            if method == self.failing:
+                raise RuntimeError(f"{method} {path}: refused")
             return {}
         route, _, query = path.partition("?")
         if route.endswith("/issues"):
@@ -248,12 +257,23 @@ class FakeGitHub:
 SOURCE = {"filename": "src/reprobox/process.py"}
 
 
-def test_merge_is_pinned_to_the_reviewed_commit() -> None:
-    github = FakeGitHub([SOURCE])
+MERGE = ("PUT", "repos/o/r/pulls/7/merge", {"sha": HEAD, "merge_method": "squash"})
+DELETE_BRANCH = ("DELETE", "repos/o/r/git/refs/heads/claude/gorev-05", {})
+
+
+# "DELETE": the branch cannot be deleted, for example because it is already gone.
+@pytest.mark.parametrize("failing", ["", "DELETE"])
+def test_merge_is_pinned_to_the_reviewed_commit_and_deletes_the_branch(failing: str) -> None:
+    github = FakeGitHub([SOURCE], failing=failing)
     merge_gate.run("o/r", github)
-    assert github.writes == [
-        ("PUT", "repos/o/r/pulls/7/merge", {"sha": HEAD, "merge_method": "squash"})
-    ]
+    assert github.writes == [MERGE, DELETE_BRANCH]
+
+
+def test_branch_stays_when_the_merge_fails() -> None:
+    github = FakeGitHub([SOURCE], failing="PUT")
+    with pytest.raises(RuntimeError):
+        merge_gate.run("o/r", github)
+    assert github.writes == [MERGE]
 
 
 def test_owner_is_mentioned_and_label_is_added() -> None:
@@ -307,11 +327,9 @@ def test_newest_review_is_found_behind_many_comments() -> None:
 
 
 @pytest.mark.parametrize("comments", [[], [FAILED], [PASSED_OLDER]])
-def test_label_without_a_clean_review_of_this_commit_is_removed(
-    comments: list[dict[str, Any]],
-) -> None:
-    # Adding a label that is already there raises no event, so the next clean review would
-    # go unnoticed if a stale one stayed.
+def test_label_is_kept_until_the_review_comment_arrives(comments: list[dict[str, Any]]) -> None:
+    # The reviewer adds the label first. If a run in between removed it, the comment would
+    # find no label and the clean pull request would wait forever.
     github = FakeGitHub([SOURCE], comments=comments)
     merge_gate.run("o/r", github)
-    assert github.writes == [("DELETE", "repos/o/r/issues/7/labels/inceleme-temiz", {})]
+    assert github.writes == []

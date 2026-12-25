@@ -185,13 +185,13 @@ Her faz bir öncekine bağlıdır. Her görev test önce yazılarak yapılır.
 
 ```
 gece 03:17   yazan görev  → plandaki sıradaki iş → testler → PR
-PR açılınca  inceleyen    → kuralları ve testleri denetler → yorum + "inceleme-temiz" etiketi
+PR açılınca  inceleyen    → kuralları ve testleri denetler → "inceleme-temiz" etiketi + yorum
 ikisi temiz  GitHub kuralı → merge   (korunan dosya varsa → Mahmut'u bekler)
 ```
 
 - **Yazan görev** (Opus 5.6) [C]: aynı anda tek PR. Açık PR'da kırık test ya da düzeltme isteği varsa önce onu bitirir. PR Mahmut'u bekliyorsa yeni iş almaz. İlerlemeyi `docs/durum.md`'ye yazar; plan dosyasını ve kabul ölçütlerini değiştiremez.
-- **İnceleyen görev** (Sonnet 5.6) [C]: ayrı oturum; testi gevşetme, plan dışı iş ve sessizce verilen mimari karar arar. Sonucu, incelediği commit'in SHA'sını taşıyan bir yorumla yazar; sonuç temizse `inceleme-temiz` etiketini ekler. Yeni commit gelirse eski onay geçmez: kapı etiketle birlikte en yeni inceleme yorumunun son commit'i göstermesini ister, eskiyen etiketi siler.
-- **Merge:** GitHub Actions yapar, çünkü bulut oturumunda `gh pr` çalışmıyor. Kural `main`'den okunur, PR kendi kuralını değiştiremez.
+- **İnceleyen görev** (Sonnet 5.6) [C]: ayrı oturum; testi gevşetme, plan dışı iş ve sessizce verilen mimari karar arar. Sonuç temizse önce `inceleme-temiz` etiketini ekler; en son, incelediği commit'in SHA'sını taşıyan yorumu yazar. Yeni commit gelirse eski onay geçmez: kapı etiketle birlikte en yeni inceleme yorumunun son commit'i göstermesini ister.
+- **Merge:** GitHub Actions yapar, çünkü bulut oturumunda `gh pr` çalışmıyor. Kural `main`'den okunur, PR kendi kuralını değiştiremez. Kapıyı `ci`'ın bitmesi ve inceleme yorumu başlatır; hangisi son gelirse merge o çalışmada olur. Kaçan olaylar için saatte bir de çalışır.
 - **Mahmut'u bekleyenler:** faz sonları, `docs/adr/`, `CLAUDE.md`, `.github/`, `prompts/`, plan dosyası, bağımlılık değişikliği, `tests/acceptance/`.
 - **Durma:** aynı iş iki gece başarısızsa issue açılır ve görev o issue kapanana kadar durur. Mahmut `dur` etiketli bir issue açarak her şeyi telefondan durdurabilir.
 - **Yabancı girdi:** repo herkese açık olacağı için görevler yalnızca `mahmutsyilmz` hesabının issue ve yorumlarını, `claude/` dallarını dikkate alır.
@@ -200,7 +200,7 @@ ikisi temiz  GitHub kuralı → merge   (korunan dosya varsa → Mahmut'u bekler
 
 **Bu, "PR'ları ben merge ederim" kuralına istisnadır; Mahmut yalnızca bu repo için açıkça onayladı (2026-12-25).**
 
-**Faz 0'da denendi:** bulut oturumu commit sonucu yazamıyor (403), yorum ve etiket yazabiliyor (PR #2). Bu yüzden sonuç yorum ve etiketle iletilir. **Hâlâ denenecek:** PR açılınca inceleme görevi kendiliğinden başlıyor mu; temiz PR kendiliğinden merge oluyor mu.
+**Faz 0'da denendi:** bulut oturumu commit sonucu yazamıyor (403), yorum ve etiket yazabiliyor (PR #2). Bu yüzden sonuç yorum ve etiketle iletilir. PR açılınca inceleme kendiliğinden başlıyor (PR #3) ve temiz PR kendiliğinden merge oluyor (PR #4).
 
 ## 13. Mahmut'tan gerekenler
 

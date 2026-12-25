@@ -80,7 +80,7 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 |---|---|
 | her şey temiz, dal `claude/gorev-05`, dosya `src/reprobox/process.py` | `merge` |
 | `ci` yok / `pending` / `failure` | `skip` |
-| `mahmutsyilmz`'ın en yeni inceleme yorumu yok, son commit'i göstermiyor ya da `geçti` demiyor | `skip`; `inceleme-temiz` etiketi varsa silinir |
+| `mahmutsyilmz`'ın en yeni inceleme yorumu yok, son commit'i göstermiyor ya da `geçti` demiyor | `skip`; `inceleme-temiz` etiketine dokunulmaz |
 | `inceleme-temiz` etiketi yok | `skip` |
 | `stop_requested=True` | `skip` |
 | yazar `mahmutsyilmz` değil, ya da taban `main` değil | `skip` |
@@ -89,11 +89,11 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 | dal bir faz sonu: `gorev-03`, `gorev-09`, `gorev-14`, `gorev-15` | `ask` |
 | korunan dosya: `CLAUDE.md`, `.mcp.json`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
 
-- [ ] `decide` ve GitHub'dan veriyi okuyan `main()` işlevini uygula. `main()`: `merge` → `PUT /repos/{repo}/pulls/{n}/merge` (`sha` ile, `squash`); `ask` → bir kez `@mahmutsyilmz` yorumu ve `mahmut-bekliyor` etiketi. `stop_requested`: `mahmutsyilmz` tarafından açılmış, açık, `dur` etiketli issue.
-- [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed), `pull_request_target` (`labeled`, `synchronize`) ve `issues`. Hepsi `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
+- [ ] `decide` ve GitHub'dan veriyi okuyan `main()` işlevini uygula. `main()`: `merge` → `PUT /repos/{repo}/pulls/{n}/merge` (`sha` ile, `squash`), sonra dalı sil (silinemezse iş yine başarılı); `ask` → bir kez `@mahmutsyilmz` yorumu ve `mahmut-bekliyor` etiketi. `stop_requested`: `mahmutsyilmz` tarafından açılmış, açık, `dur` etiketli issue.
+- [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed), `issue_comment` (`created`; yalnızca `mahmutsyilmz`'ın bir PR'a yazdığı inceleme yorumu), `issues` ve kaçan olaylar için saatlik `schedule`. `pull_request_target` kullanılmaz: GitHub herkese açık repolarda varsayılan olarak engelliyor. Hepsi `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
 - [ ] `prompts/` içeriğini onaylı taslaktan al. `docs/durum.md`: 15 görevin işaret listesi. `.claude/settings.json`: Superpowers açık.
 - [ ] Commit: `chore: merge gate and agent instructions`.
-- [ ] **Canlı deneme:** (a) bulut oturumu inceleme sonucunu yazabiliyor mu: commit sonucunu yazamadı (403), etiket ve SHA'lı yoruma geçildi; (b) deneme PR'ı kendiliğinden merge oluyor mu; (c) `CLAUDE.md` değiştiren PR bekliyor mu.
+- [ ] **Canlı deneme:** (a) bulut oturumu inceleme sonucunu yazabiliyor mu: commit sonucunu yazamadı (403), etiket ve SHA'lı yoruma geçildi; (b) deneme PR'ı kendiliğinden merge oluyor mu: oldu (PR #4); (c) `CLAUDE.md` değiştiren PR bekliyor mu.
 
 ### Görev 3: Üç bozuk örnek uygulama (faz sonu)
 

@@ -24,6 +24,22 @@ SAMPLES = Path(__file__).parents[2] / "samples"
 VARIANTS = ["broken", "fixed"]
 
 
+@pytest.fixture(params=["repository", "Masaüstü klasörü"])
+def samples(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    if request.param == "repository":
+        return SAMPLES
+    # Python on Windows writes redirected output in the local code page, so the path in a
+    # traceback is not UTF-8. The variable makes every system behave like a Turkish Windows.
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1254")
+    return Path(shutil.copytree(SAMPLES, tmp_path / request.param))
+
+
+def log_text(tmp_path: Path) -> str:
+    return (tmp_path / "log").read_text("utf-8", errors="replace")
+
+
 def free_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -42,9 +58,9 @@ def request(port: int, method: str, path: str, body: Any = None) -> tuple[int, A
 
 
 @contextmanager
-def running(argv: list[str], cwd: Path, log: Path, **env: str) -> Iterator[int]:
+def running(argv: list[str], cwd: Path, tmp_path: Path, **env: str) -> Iterator[int]:
     port = free_port()
-    with log.open("wb") as output:
+    with (tmp_path / "log").open("wb") as output:
         app = subprocess.Popen(
             argv,
             cwd=cwd,
@@ -60,7 +76,7 @@ def running(argv: list[str], cwd: Path, log: Path, **env: str) -> Iterator[int]:
                     socket.create_connection(("127.0.0.1", port), timeout=0.25).close()
                     break
                 except OSError:
-                    assert app.poll() is None, log.read_text("utf-8")
+                    assert app.poll() is None, log_text(tmp_path)
                     assert time.monotonic() < deadline, "app did not start"
                     time.sleep(0.05)
             yield port
@@ -79,25 +95,26 @@ def manifest(name: str) -> dict[str, Any]:
 
 
 @contextmanager
-def shop(variant: str, tmp_path: Path, products: Path) -> Iterator[int]:
-    app = SAMPLES / "shop" / variant
+def shop(app: Path, tmp_path: Path, products: Path) -> Iterator[int]:
     db = str(tmp_path / "shop.db")
     load = [sys.executable, "load.py", str(products)]
     subprocess.run(load, cwd=app, env={**os.environ, "DB_PATH": db}, check=True)
-    with running([sys.executable, "app.py"], app, tmp_path / "log", DB_PATH=db) as port:
+    with running([sys.executable, "app.py"], app, tmp_path, DB_PATH=db) as port:
         yield port
 
 
 @pytest.mark.parametrize(("variant", "status"), [("broken", 500), ("fixed", 409)])
-def test_shop_paying_a_cancelled_order(variant: str, status: int, tmp_path: Path) -> None:
+def test_shop_paying_a_cancelled_order(
+    variant: str, status: int, samples: Path, tmp_path: Path
+) -> None:
     products = tmp_path / "products.json"
     products.write_text('[{"sku": "A1"}]', "utf-8")
-    with shop(variant, tmp_path, products) as port:
+    with shop(samples / "shop" / variant, tmp_path, products) as port:
         created, order = request(port, "POST", "/orders", {"sku": "A1", "qty": 2})
         assert created == 201
         assert request(port, "POST", f"/orders/{order['id']}/cancel")[0] == 200
         assert request(port, "POST", f"/orders/{order['id']}/pay")[0] == status
-    crashed = "ValueError: negative reservation" in (tmp_path / "log").read_text("utf-8")
+    crashed = "ValueError: negative reservation" in log_text(tmp_path)
     assert crashed == (variant == "broken")
 
 
@@ -108,7 +125,7 @@ def test_shop_starts_without_a_reverse_dns_lookup(variant: str, tmp_path: Path) 
     (tmp_path / "sitecustomize.py").write_text(patch, "utf-8")
     app = SAMPLES / "shop" / variant
     env = {"DB_PATH": str(tmp_path / "x.db"), "PYTHONPATH": str(tmp_path)}
-    with running([sys.executable, "app.py"], app, tmp_path / "log", **env) as port:
+    with running([sys.executable, "app.py"], app, tmp_path, **env) as port:
         assert request(port, "GET", "/health")[0] == 200
 
 
@@ -116,7 +133,7 @@ def test_shop_starts_without_a_reverse_dns_lookup(variant: str, tmp_path: Path) 
 def test_shop_normal_use_works(variant: str, tmp_path: Path) -> None:
     products = tmp_path / "products.json"
     products.write_text('[{"sku": "A1"}]', "utf-8")
-    with shop(variant, tmp_path, products) as port:
+    with shop(SAMPLES / "shop" / variant, tmp_path, products) as port:
         order = request(port, "POST", "/orders", {"sku": "A1", "qty": 2})[1]
         assert request(port, "POST", f"/orders/{order['id']}/pay")[0] == 200
         assert request(port, "POST", "/orders", {"sku": "missing", "qty": 1})[0] == 404
@@ -131,7 +148,7 @@ def test_shop_package_fails_only_in_its_last_step(variant: str, last: int, tmp_p
     assert len(json.loads(products.read_text("utf-8"))) == 300
     saved: dict[str, str] = {}
     statuses = []
-    with shop(variant, tmp_path, products) as port:
+    with shop(SAMPLES / "shop" / variant, tmp_path, products) as port:
         for step in steps:
             call = step["http"]
             path = re.sub(r"\$\{(\w+)\}", lambda name: saved[name[1]], call["path"])
@@ -172,21 +189,19 @@ def exchange(answers: dict[str, Any]) -> Iterator[str]:
 
 
 @contextmanager
-def rates(variant: str, tmp_path: Path, answers: dict[str, Any]) -> Iterator[int]:
+def rates(app: Path, tmp_path: Path, answers: dict[str, Any]) -> Iterator[int]:
     node = shutil.which("node")
     assert node, "the rates sample needs Node.js"
     with (
         exchange(answers) as url,
-        running(
-            [node, "server.js"], SAMPLES / "rates" / variant, tmp_path / "log", RATES_URL=url
-        ) as port,
+        running([node, "server.js"], app, tmp_path, RATES_URL=url) as port,
     ):
         yield port
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_rates_converts_a_price(variant: str, tmp_path: Path) -> None:
-    with rates(variant, tmp_path, {"/usd": {"rate": 41.5}}) as port:
+    with rates(SAMPLES / "rates" / variant, tmp_path, {"/usd": {"rate": 41.5}}) as port:
         assert request(port, "GET", "/price?currency=usd&amount=2") == (200, {"price": "83.00"})
 
 
@@ -195,18 +210,18 @@ def test_rates_converts_a_price(variant: str, tmp_path: Path) -> None:
     [({"rate": None}, "properties of null"), ({}, "properties of undefined")],
 )
 def test_rates_broken_dies_with_a_message_that_tells_null_from_missing(
-    answer: dict[str, None], message: str, tmp_path: Path
+    answer: dict[str, None], message: str, samples: Path, tmp_path: Path
 ) -> None:
     with (
-        rates("broken", tmp_path, {"/usd": answer}) as port,
+        rates(samples / "rates" / "broken", tmp_path, {"/usd": answer}) as port,
         pytest.raises(OSError),
     ):
         request(port, "GET", "/price?currency=usd&amount=2")
-    assert message in (tmp_path / "log").read_text("utf-8")
+    assert message in log_text(tmp_path)
 
 
 def test_rates_fixed_reports_the_bad_upstream_answer(tmp_path: Path) -> None:
-    with rates("fixed", tmp_path, {"/usd": {"rate": None}}) as port:
+    with rates(SAMPLES / "rates" / "fixed", tmp_path, {"/usd": {"rate": None}}) as port:
         assert request(port, "GET", "/price?currency=usd&amount=2")[0] == 502
         assert request(port, "GET", "/health")[0] == 200
 
@@ -217,27 +232,28 @@ def test_rates_package_has_the_planned_noise(tmp_path: Path) -> None:
     answers = {route["path"]: route["json"] for route in routes}
     assert (len(package["steps"]), len(routes), len(answers["/usd"])) == (10, 5, 40)
     paths = [step["http"]["path"] for step in package["steps"]]
-    with rates("broken", tmp_path, answers) as port:
+    with rates(SAMPLES / "rates" / "broken", tmp_path, answers) as port:
         assert [request(port, "GET", path)[0] for path in paths[:-1]] == [200] * 9
         with pytest.raises(OSError):
             request(port, "GET", paths[-1])
-    assert "properties of null" in (tmp_path / "log").read_text("utf-8")
+    assert "properties of null" in log_text(tmp_path)
 
 
 # report
 
 
 @pytest.mark.parametrize(("variant", "code"), [("broken", 1), ("fixed", 0)])
-def test_report_package_line_with_zero_quantity(variant: str, code: int) -> None:
-    sales = SAMPLES / "report" / "report.repro" / "sales.csv"
+def test_report_package_line_with_zero_quantity(variant: str, code: int, samples: Path) -> None:
+    sales = samples / "report" / "report.repro" / "sales.csv"
     lines = sales.read_text("utf-8").splitlines()
     assert len(lines) == 5000
     assert sum(line.endswith(",0") for line in lines) == 1
     done = subprocess.run(
         [sys.executable, "report.py", str(sales)],
-        cwd=SAMPLES / "report" / variant,
+        cwd=samples / "report" / variant,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
     assert done.returncode == code

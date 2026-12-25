@@ -63,13 +63,9 @@ class _Tree:
     def __init__(
         self, argv: list[str], cwd: Path, env: Mapping[str, str], output: IO[bytes]
     ) -> None:
-        # A name is looked up on the child's PATH, a path starts at the child's folder.
-        # `which` also finds `npm.cmd` for `npm` on Windows.
-        name = argv[0]
-        wanted = str(cwd.absolute() / name) if Path(name).name != name else name
-        program = shutil.which(wanted, path=env.get("PATH"))
+        program = _find(argv[0], cwd, env)
         if program is None:
-            raise FileNotFoundError(f"command not found: {name}")
+            raise FileNotFoundError(f"command not found: {argv[0]}")
         self.root = subprocess.Popen(  # noqa: S603 - running the package's commands is the job
             [program, *argv[1:]],
             cwd=cwd,
@@ -110,6 +106,17 @@ class _Tree:
                 time.sleep(0.02)
             else:
                 return
+
+
+def _find(name: str, cwd: Path, env: Mapping[str, str]) -> str | None:
+    """Look up a name on the child's PATH, and a path from the child's folder."""
+    if Path(name).name == name:
+        return shutil.which(name, path=env.get("PATH"))  # finds npm.cmd for npm on Windows
+    # Before Python 3.12 `which` does not add the Windows extensions to a path. They come first,
+    # because npm puts a shell script without an extension next to each .cmd file.
+    suffixes = os.environ.get("PATHEXT", "").split(";") if sys.platform == "win32" else []
+    candidates = (shutil.which(f"{cwd.absolute() / name}{suffix}") for suffix in [*suffixes, ""])
+    return next((program for program in candidates if program), None)
 
 
 def _alive(process: psutil.Process) -> bool:

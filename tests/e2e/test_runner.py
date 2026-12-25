@@ -390,17 +390,25 @@ def test_saved_values_and_mocks_are_variables(app_dir: Path) -> None:
     assert result.results["ask"].output == "b'null'\n"
 
 
-def test_a_null_body_is_sent_as_null(app_dir: Path) -> None:
-    # Replacing variables rebuilds the step, which must not turn null into "no body".
+@pytest.mark.parametrize(
+    ("body", "received"),
+    [({"json": None}, "got b'null' application/json"), ({}, "got b'' None")],
+    ids=["null", "no body"],
+)
+def test_a_null_body_and_no_body_stay_apart(
+    app_dir: Path, body: dict[str, Any], received: str
+) -> None:
+    # Replacing variables rebuilds the step, which must not turn one into the other.
     echo = APP.replace(
         "    def do_GET",
         "    def do_POST(self):\n"
-        "        print('got', self.rfile.read(int(self.headers.get('Content-Length', 0))))\n"
+        "        body = self.rfile.read(int(self.headers.get('Content-Length', 0)))\n"
+        "        print('got', body, self.headers.get('Content-Type'))\n"
         "        self.path = '/'\n        self.do_GET()\n\n    def do_GET",
     )
     (app_dir / "app.py").write_text(echo, "utf-8")
-    steps = [{"id": "a", "http": {"method": "POST", "path": "/", "json": None}}]
-    failure = [{"log_matches": "got b'null'"}]
+    steps = [{"id": "a", "http": {"method": "POST", "path": "/", **body}}]
+    failure = [{"log_matches": received}]
     result = attempt(package(app=SERVER, steps=steps, failure=failure), app_dir)
     assert result.outcome is Outcome.REPRODUCED, result.log
 

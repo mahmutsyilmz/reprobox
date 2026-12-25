@@ -47,9 +47,14 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _count(text: str) -> int:
-    number = int(text)
+    # argparse would name this function in its own message for a ValueError.
+    message = f"must be a whole number of at least 1, not {text!r}"
+    try:
+        number = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(message) from None
     if number < 1:
-        raise ValueError
+        raise argparse.ArgumentTypeError(message)
     return number
 
 
@@ -109,7 +114,12 @@ def _may_run(bundle: Bundle, app_dir: Path, yes: bool) -> bool:
         _fail("there is no terminal to ask on; use --yes if you trust the package")
         return False
     print("Run them? [y/N] ", end="", file=sys.stderr, flush=True)
-    if sys.stdin.readline().strip().lower() not in ("y", "yes"):
+    try:
+        answer = sys.stdin.readline()
+    except KeyboardInterrupt:
+        print(file=sys.stderr)  # the question has no line break of its own
+        answer = ""
+    if answer.strip().lower() not in ("y", "yes"):
         _fail("the package is not trusted")
         return False
     try:
@@ -156,7 +166,12 @@ def _run(package: Path, app_dir: Path, times: int, yes: bool) -> int:
         _say("warning: failure only checks the status code", sys.stderr)
     if not _may_run(bundle, app_dir.absolute(), yes):
         return EXIT_USAGE
-    return _report(run_many(bundle, app_dir, times))
+    try:
+        report = run_many(bundle, app_dir, times)
+    except KeyboardInterrupt:
+        _say("UNRESOLVED: interrupted", sys.stdout)
+        return EXIT_UNCLEAR
+    return _report(report)
 
 
 def main(argv: list[str] | None = None) -> int:

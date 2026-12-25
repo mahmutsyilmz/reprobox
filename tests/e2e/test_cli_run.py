@@ -99,6 +99,27 @@ def test_anything_but_yes_runs_nothing(
     assert not home.exists()
 
 
+class Interrupted(Terminal):
+    """The user presses Ctrl-C instead of answering."""
+
+    def readline(self, size: int | None = -1, /) -> str:
+        raise KeyboardInterrupt
+
+
+def test_ctrl_c_at_the_question_is_a_no(
+    app: Path,
+    tmp_path: Path,
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(sys, "stdin", Interrupted())
+    assert run(write(tmp_path / "p"), app) == 3
+    assert capsys.readouterr().err.endswith("[y/N] \nerror: the package is not trusted\n")
+    assert runs(app) == 0
+    assert not home.exists()
+
+
 def test_every_command_and_the_environment_are_shown(
     app: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -201,6 +222,17 @@ def test_one_unresolved_attempt_is_enough_not_to_say_not_reproduced(
     assert capsys.readouterr().out == "UNRESOLVED: setup command 1: exit code 1\n"
 
 
+def test_ctrl_c_during_the_run_is_unresolved(
+    app: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def interrupted(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("reprobox.cli.run_many", interrupted)
+    assert run(write(tmp_path / "p"), app, "--yes") == 2
+    assert capsys.readouterr().out == "UNRESOLVED: interrupted\n"
+
+
 def test_default_is_ten_times_in_the_current_folder(
     app: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -246,7 +278,8 @@ def test_wrong_usage_exits_with_3(
     assert "no app" in capsys.readouterr().err
     for times in ("0", "-1", "many"):
         assert run(package, app, "--yes", "--times", times) == 3
-        assert "--times" in capsys.readouterr().err
+        expected = f"argument --times: must be a whole number of at least 1, not {times!r}\n"
+        assert capsys.readouterr().err.endswith(expected)
     assert main(["run"]) == 3
     assert runs(app) == 0
 

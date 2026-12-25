@@ -17,6 +17,9 @@ is written in, and to be usable by both people and coding agents (MCP).
 
 ## Development
 
+You need [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org) (CI uses version 22).
+The `rates` sample is a Node app, so its tests fail when `node` is not on the `PATH`.
+
 ```sh
 uv sync
 uv run pytest

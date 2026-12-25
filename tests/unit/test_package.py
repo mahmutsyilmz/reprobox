@@ -149,6 +149,7 @@ REJECTED: list[tuple[str, str, dict[str, Any]]] = [
     ("empty failure", "failure", minimal(failure=[])),
     ("no failure", "failure", {k: v for k, v in MINIMAL.items() if k != "failure"}),
     ("check without condition", "failure", minimal(failure=[{"step": "go"}])),
+    ("bad pattern", "log_matches: '(' is not", minimal(failure=[{"log_matches": "("}])),
     ("empty command", "run", minimal(steps=[{"id": "go", "run": []}])),
     ("file not in the package", "files", minimal(files=["seed.json"])),
     (

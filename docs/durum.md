@@ -13,7 +13,7 @@ Sıradaki iş, işaretsiz ilk görevdir. Görevi bitiren PR burada kendi satır�
 - [x] Görev 04: Paket biçimi
 - [x] Görev 05: Süreç yönetimi
 - [x] Görev 06: Taklit servisler
-- [ ] Görev 07: Adımlar ve ölçüt
+- [x] Görev 07: Adımlar ve ölçüt
 - [ ] Görev 08: Tek deneme
 - [ ] Görev 09: Güven, `init`, `run` (faz sonu, Mahmut bekler)
 

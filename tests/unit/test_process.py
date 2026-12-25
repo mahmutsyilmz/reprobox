@@ -1,3 +1,4 @@
+import http.client
 import os
 import socket
 import sys
@@ -22,10 +23,12 @@ pathlib.Path(sys.argv[1]).write_text(str(child.pid))
 print("spawned")
 """
 SERVE = """
-import http.server, os, sys
+import http.server, os, time
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        self.send_response(200 if self.path == "/health" else 503)
+        if self.path == "/slow":
+            time.sleep(1)
+        self.send_response(503 if self.path == "/other" else 200)
         self.end_headers()
 # The plain TCPServer does not look up the host name, which is slow on macOS.
 import socketserver
@@ -143,6 +146,23 @@ def test_command_path_is_relative_to_the_working_folder(tmp_path: Path) -> None:
     assert (result.exit_code, result.output.strip()) == (0, "hello")
 
 
+def test_command_name_is_looked_up_only_on_the_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("here", "app", "on path"):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "tool.cmd").write_text(f"@echo {name}\n")
+        # npm puts a shell script like this next to its .cmd file.
+        (folder / "tool").write_text(f"#!/bin/sh\necho {name}\n")
+        (folder / "tool").chmod(0o755)
+    monkeypatch.chdir(tmp_path / "here")
+    # Many Windows machines have an empty entry on their PATH.
+    path = os.pathsep.join(["", str(tmp_path / "on path"), os.environ["PATH"]])
+    result = run_command(["tool"], tmp_path / "app", child_env({"PATH": path}), 30)
+    assert (result.exit_code, result.output.strip()) == (0, "on path")
+
+
 # AppProcess
 
 
@@ -186,6 +206,29 @@ def test_wait_ready_keeps_its_time_limit(listen: bool, start_app: StartApp) -> N
         assert 0.9 < time.monotonic() - started < 2
 
 
+def test_wait_ready_connects_with_a_short_limit(
+    start_app: StartApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    limits: list[float] = []
+
+    def connect(connection: http.client.HTTPConnection) -> None:
+        assert connection.timeout is not None
+        limits.append(connection.timeout)
+        raise TimeoutError
+
+    app = start_app(python(SLEEP))
+    monkeypatch.setattr(http.client.HTTPConnection, "connect", connect)
+    assert not app.wait_ready(Ready(http="/", timeout=1), free_port())
+    assert limits
+    assert max(limits) <= 0.25
+
+
+def test_wait_ready_accepts_a_slow_answer(start_app: StartApp) -> None:
+    port = free_port()
+    app = start_app(python(SERVE), env={"PORT": str(port)})
+    assert app.wait_ready(Ready(http="/slow", timeout=10), port)
+
+
 def test_stop_closes_the_whole_tree_and_can_be_repeated(
     start_app: StartApp, tmp_path: Path
 ) -> None:
@@ -208,6 +251,24 @@ def test_stop_closes_what_a_crashed_app_left(start_app: StartApp, tmp_path: Path
     assert not app.wait_ready(Ready(), free_port())
     app.stop()
     assert_gone(pid_file)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows ends an app without asking it")
+def test_stop_lets_the_app_finish_its_work(start_app: StartApp, tmp_path: Path) -> None:
+    code = """
+import pathlib, signal, time
+def finish(*_):
+    time.sleep(0.5)
+    pathlib.Path("finished").touch()
+    raise SystemExit
+signal.signal(signal.SIGTERM, finish)
+print("ready")
+time.sleep(60)
+"""
+    app = start_app(python(code))
+    assert app.wait_ready(Ready(log="ready"), free_port())
+    app.stop()
+    assert (tmp_path / "finished").exists()
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no signal to ignore")

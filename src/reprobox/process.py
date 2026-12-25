@@ -39,6 +39,7 @@ _PASSED_ON = [
     "LC_ALL",
 ]
 
+_PATHEXT = ".COM;.EXE;.BAT;.CMD"  # what Windows uses if the variable is missing
 _STOP_SECONDS = 3.0
 # Windows keeps trying a closed port for 2 s unless the limit is short.
 _CONNECT_SECONDS = 0.25
@@ -110,13 +111,23 @@ class _Tree:
 
 def _find(name: str, cwd: Path, env: Mapping[str, str]) -> str | None:
     """Look up a name on the child's PATH, and a path from the child's folder."""
+    # `which` gets one full path at a time: with a bare name it also looks in the current folder
+    # of this process on Windows, and before Python 3.12 it adds no extension to a path.
+    folders = [""]
     if Path(name).name == name:
-        return shutil.which(name, path=env.get("PATH"))  # finds npm.cmd for npm on Windows
-    # Before Python 3.12 `which` does not add the Windows extensions to a path. They come first,
-    # because npm puts a shell script without an extension next to each .cmd file.
-    suffixes = os.environ.get("PATHEXT", "").split(";") if sys.platform == "win32" else []
-    candidates = (shutil.which(f"{cwd.absolute() / name}{suffix}") for suffix in [*suffixes, ""])
-    return next((program for program in candidates if program), None)
+        folders = [folder for folder in env.get("PATH", "").split(os.pathsep) if folder]
+    suffixes = [""]
+    if sys.platform == "win32":
+        # A file without a known extension cannot be started; npm puts one next to each .cmd file.
+        known = [ext for ext in os.environ.get("PATHEXT", _PATHEXT).split(";") if ext]
+        suffixes = known
+        if name.lower().endswith(tuple(ext.lower() for ext in known)):
+            suffixes = ["", *known]
+    for folder in folders:
+        for suffix in suffixes:
+            if program := shutil.which(f"{cwd.absolute() / folder / name}{suffix}"):
+                return program
+    return None
 
 
 def _alive(process: psutil.Process) -> bool:

@@ -1,8 +1,11 @@
 """Stand in for the external services of an app with prepared answers."""
 
 import json
+import re
+import socket
 import sys
 from collections.abc import Callable, Sequence
+from contextlib import suppress
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from socketserver import TCPServer
 from threading import Lock, Thread
@@ -37,11 +40,22 @@ def _headers(route: MockRoute) -> dict[str, str]:
     return headers
 
 
+def _wire(text: str) -> str:
+    # http.server writes headers as Latin-1; this makes the bytes on the wire UTF-8.
+    return text.encode().decode("latin-1")
+
+
+def _size(text: str | bytes, base: int = 10) -> int:
+    size = int(text, base)
+    if size < 0:
+        raise ValueError("negative size")
+    return size
+
+
 class _Handler(BaseHTTPRequestHandler):
     server: "_Server"
+    raw_requestline: bytes
     protocol_version = "HTTP/1.1"
-    # Headers and body are two writes; without this the second can wait for the first to be seen.
-    disable_nagle_algorithm = True
 
     def __getattr__(self, name: str) -> Any:
         # The base class looks for do_GET, do_POST and so on; any method can be mocked.
@@ -49,15 +63,33 @@ class _Handler(BaseHTTPRequestHandler):
             return self._answer
         raise AttributeError(name)
 
+    def setup(self) -> None:
+        super().setup()
+        # Headers and body are two writes; without this the second can wait for the first to be
+        # seen. Not disable_nagle_algorithm: macOS refuses the option if the client is gone.
+        with suppress(OSError):
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+    def parse_request(self) -> bool:
+        # Some clients, such as curl, send the path as plain UTF-8. The base class reads it as
+        # Latin-1 and splits it at bytes that are white space there, so escape it first.
+        self.raw_requestline = re.sub(
+            rb"[\x80-\xff]", lambda match: b"%%%02X" % match[0][0], self.raw_requestline
+        )
+        return super().parse_request()
+
     def _answer(self) -> None:
-        self._skip_body()
+        try:
+            self._skip_body()
+        except ValueError:
+            self.send_error(400, "Bad body length")
+            return
         route = self.server.choose(self.command, self.path)
         content = _content(route)
         # Not send_response, which adds the date: the same package gives the same answer.
         self.send_response_only(route.status)
         for name, text in _headers(route).items():
-            # http.server writes headers as Latin-1; this makes the bytes on the wire UTF-8.
-            self.send_header(name, text.encode().decode("latin-1"))
+            self.send_header(_wire(name), _wire(text))
         self.send_header("Connection", "close")
         no_body = route.status in (204, 304)
         if not no_body:
@@ -69,12 +101,17 @@ class _Handler(BaseHTTPRequestHandler):
     def _skip_body(self) -> None:
         # Closing with unread data resets the connection, and the answer can be lost.
         if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
-            while size := int(self.rfile.readline().partition(b";")[0] or b"0", 16):
-                self.rfile.read(size + 2)
+            while size := _size(self.rfile.readline().partition(b";")[0] or b"0", 16):
+                self._skip(size + 2)
             while self.rfile.readline().strip():
                 pass
         else:
-            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self._skip(_size(self.headers.get("Content-Length", "0")))
+
+    def _skip(self, size: int) -> None:
+        # In pieces, so that a wrong length cannot ask for more memory than there is.
+        while size > 0 and (data := self.rfile.read(min(size, 65536))):
+            size -= len(data)
 
     def log_message(self, format: str, *args: Any) -> None:
         pass

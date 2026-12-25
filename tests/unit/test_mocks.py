@@ -1,3 +1,4 @@
+import errno
 import http.client
 import json
 import socket
@@ -36,6 +37,13 @@ def request(url: str, path: str, method: str = "GET", **options: Any) -> Answer:
         return response.status, response.headers, response.read()
     finally:
         connection.close()
+
+
+def send(url: str, data: bytes) -> bytes:
+    """Send exactly these bytes, which http.client could refuse or change."""
+    with socket.create_connection(("127.0.0.1", urlsplit(url).port or 0), timeout=10) as client:
+        client.sendall(data)
+        return b"".join(iter(lambda: client.recv(4096), b""))
 
 
 @pytest.fixture
@@ -126,6 +134,61 @@ def test_escaped_path_matches_the_plain_one(serve: Serve) -> None:
     assert request(url, "/d%C3%B6viz%20kuru")[2] == b"1"
 
 
+# The bytes of "à" and "Å" hold 0xA0 and 0x85, which are white space in Latin-1.
+@pytest.mark.parametrize("path", ["/ö", "/à", "/Å/b"])
+def test_path_sent_as_plain_utf8_matches(serve: Serve, path: str) -> None:
+    server, url = serve(route(path=path, body="found"))
+    assert send(url, f"GET {path}?q=ö HTTP/1.1\r\n\r\n".encode()).endswith(b"\r\n\r\nfound")
+    assert server.unmatched == []
+
+
+def test_unmatched_path_is_the_same_plain_or_escaped(serve: Serve) -> None:
+    server, url = serve()
+    send(url, "GET /ö HTTP/1.1\r\n\r\n".encode())
+    request(url, "/%C3%B6")
+    send(url, b"GET /\xff HTTP/1.1\r\n\r\n")
+    assert server.unmatched == ["GET /%C3%B6", "GET /%C3%B6", "GET /%FF"]
+
+
+def test_header_name_is_utf8(serve: Serve, capfd: pytest.CaptureFixture[str]) -> None:
+    server, url = serve(route(path="/", headers={"X-ş": "ğ"}, body="ok"))
+    answer = send(url, b"GET / HTTP/1.1\r\n\r\n")
+    assert "\r\nX-ş: ğ\r\n" in answer.decode()
+    assert answer.endswith(b"\r\n\r\nok")
+    server.stop()
+    assert capfd.readouterr() == ("", "")
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        b"Content-Length: abc\r\n\r\n",
+        b"Content-Length: -1\r\n\r\n",
+        b"Transfer-Encoding: chunked\r\n\r\nxyz\r\n",
+        b"Transfer-Encoding: chunked\r\n\r\n-5\r\n",
+    ],
+)
+def test_bad_body_length_is_a_bad_request(
+    serve: Serve, capfd: pytest.CaptureFixture[str], rest: bytes
+) -> None:
+    server, url = serve(route(method="POST", path="/", json=1), route(method="POST", path="/"))
+    assert send(url, b"POST / HTTP/1.1\r\n" + rest).startswith(b"HTTP/1.1 400 ")
+    # The bad request did not use up the first answer.
+    assert request(url, "/", "POST")[2] == b"1"
+    server.stop()
+    assert capfd.readouterr() == ("", "")
+
+
+def test_huge_body_length_prints_nothing(serve: Serve, capfd: pytest.CaptureFixture[str]) -> None:
+    server, url = serve(route(method="POST", path="/", json=1))
+    with socket.create_connection(("127.0.0.1", urlsplit(url).port or 0), timeout=10) as client:
+        client.sendall(b"POST / HTTP/1.1\r\nContent-Length: " + b"9" * 30 + b"\r\n\r\nx")
+        client.shutdown(socket.SHUT_WR)
+        assert client.recv(4096).startswith(b"HTTP/1.1 200 ")
+    server.stop()
+    assert capfd.readouterr() == ("", "")
+
+
 @pytest.mark.parametrize("method", ["DELETE", "PROPFIND"])
 def test_any_method_can_be_mocked(serve: Serve, method: str) -> None:
     _, url = serve(route(method=method.lower(), path="/", body="done"))
@@ -183,6 +246,27 @@ def test_requests_bad_requests_and_lost_clients_print_nothing(
     client.close()
     time.sleep(0.3)
     server.stop()
+    assert capfd.readouterr() == ("", "")
+
+
+def test_refused_socket_option_prints_nothing(
+    serve: Serve, capfd: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # What macOS does for a connection that the client has already reset.
+    refused = []
+    original = socket.socket.setsockopt
+
+    def setsockopt(self: socket.socket, level: int, option: int, value: Any) -> None:
+        if (level, option) == (socket.IPPROTO_TCP, socket.TCP_NODELAY):
+            refused.append(option)
+            raise OSError(errno.EINVAL, "Invalid argument")
+        original(self, level, option, value)
+
+    monkeypatch.setattr(socket.socket, "setsockopt", setsockopt)
+    server, url = serve(route(path="/", json=1))
+    assert send(url, b"GET / HTTP/1.1\r\n\r\n").endswith(b"\r\n\r\n1")
+    server.stop()
+    assert refused
     assert capfd.readouterr() == ("", "")
 
 

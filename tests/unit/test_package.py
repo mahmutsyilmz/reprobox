@@ -1,4 +1,5 @@
 import copy
+import json
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -155,6 +156,20 @@ REJECTED: list[tuple[str, str, dict[str, Any]]] = [
         "json",
         with_app({"path": "/", "json": {"day": yaml.safe_load("2026-01-02")}}),
     ),
+    *(
+        (f"{number} in {place}", "json", spec)
+        for number in ("nan", "inf", "-inf")
+        for place, spec in [
+            ("request json", with_app({"path": "/", "json": {"x": [float(number)]}})),
+            ("mock json", minimal(mocks={"m": [{"path": "/", "json": float(number)}]})),
+        ]
+    ),
+    (
+        "endless timeout",
+        "timeout",
+        minimal(steps=[{"id": "go", "run": ["tool"], "timeout": float("inf")}]),
+    ),
+    ("nan in source", "source", minimal(source={"x": float("nan")})),
 ]
 
 
@@ -316,6 +331,33 @@ def test_turkish_names_and_contents_survive(tmp_path: Path) -> None:
     assert load_bundle(copied) == bundle
     assert (copied / name).read_bytes() == content
     assert "name: Sipariş ğüşİ\n" in (copied / "repro.yaml").read_text("utf-8")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a\x85b",
+        "\x85",
+        "a \x85 b",
+        "a\x85\n\nb\x85",
+        "ğ\x85ü",
+        "a\u2028b\u2029c",
+        "a\r\nb\rc",
+        "\ufeffa",
+        "a\ud800b",
+    ],
+    ids=ascii,
+)
+def test_line_breaks_and_special_characters_survive(text: str, tmp_path: Path) -> None:
+    spec = with_app({"path": "/", "body": text, "headers": {text: text}, "json": {text: [text]}})
+    bundle = load_bundle(write(tmp_path / "p", json.dumps(spec)))
+    save_bundle(bundle, tmp_path / "copy")
+
+    loaded = load_bundle(tmp_path / "copy")
+    http = loaded.spec.steps[0].http
+    assert http is not None
+    assert (http.body, http.headers, http.json_) == (text, {text: text}, {text: [text]})
+    assert digest(loaded) == digest(bundle)
 
 
 @pytest.mark.parametrize("kind", ["folder", "file"])

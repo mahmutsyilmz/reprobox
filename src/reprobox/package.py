@@ -70,7 +70,8 @@ DataFiles = Annotated[list[DataFile], AfterValidator(_distinct)]
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    # YAML has NaN and infinity, JSON does not; as a timeout they would mean nothing either.
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
 
 class HttpRequest(_Model):
@@ -222,11 +223,26 @@ def load_bundle(path: Path) -> Bundle:
 
 def _definition(bundle: Bundle) -> dict[str, Any]:
     # Only what was given is written: this keeps `json: null` apart from no json at all.
-    return bundle.spec.model_dump(mode="json", by_alias=True, exclude_unset=True)
+    return bundle.spec.model_dump(by_alias=True, exclude_unset=True)
+
+
+class _Dumper(yaml.SafeDumper):
+    """Writes text so that reading it back gives the same text."""
+
+
+def _represent_text(dumper: yaml.SafeDumper, text: str) -> yaml.ScalarNode:
+    # PyYAML writes U+0085 as it is but reads it as a line break; only double quotes escape it.
+    style = '"' if "\x85" in text else None
+    return dumper.represent_scalar("tag:yaml.org,2002:str", text, style=style)
+
+
+_Dumper.add_representer(str, _represent_text)
 
 
 def save_bundle(bundle: Bundle, path: Path) -> None:
-    text = yaml.safe_dump(_definition(bundle), sort_keys=False, allow_unicode=True, width=1000)
+    text = yaml.dump(
+        _definition(bundle), Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=1000
+    )
     try:
         path.mkdir(parents=True)
     except FileExistsError as error:

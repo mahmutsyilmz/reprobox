@@ -64,6 +64,14 @@ def _distinct(names: list[str]) -> list[str]:
     return names
 
 
+def _pattern(text: str) -> str:
+    try:
+        re.compile(text)
+    except (re.error, OverflowError, RecursionError) as error:
+        raise ValueError(f"{text!r} is not a valid regular expression: {error}") from error
+    return text
+
+
 Command = Annotated[list[str], Field(min_length=1)]
 DataFile = Annotated[str, AfterValidator(_data_file)]
 DataFiles = Annotated[list[DataFile], AfterValidator(_distinct)]
@@ -125,7 +133,7 @@ class Check(_Model):
     step: str | None = None
     status: int | None = None
     body_contains: str | None = None
-    log_matches: str | None = None
+    log_matches: Annotated[str, AfterValidator(_pattern)] | None = None
     exit_code: int | None = None
 
     @model_validator(mode="after")

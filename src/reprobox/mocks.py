@@ -12,9 +12,9 @@ from threading import Lock, Thread
 from typing import Any
 from urllib.parse import unquote
 
-from reprobox.package import MockRoute
+from reprobox.package import HttpRequest, MockRoute
 
-# These describe how the answer is sent, not what it says, so the server sets them itself.
+# These describe how a message is sent, not what it says, so the sender sets them itself.
 _FRAMING = {"connection", "content-length", "transfer-encoding"}
 
 
@@ -26,16 +26,16 @@ def _key(method: str, path: str) -> tuple[str, str]:
     return method.upper(), unquote(_without_query(path))
 
 
-def _content(route: MockRoute) -> bytes:
-    if "json_" in route.model_fields_set:
-        return json.dumps(route.json_).encode()
-    return (route.body or "").encode()
+def body_bytes(message: HttpRequest | MockRoute) -> bytes:
+    if "json_" in message.model_fields_set:
+        return json.dumps(message.json_).encode()
+    return (message.body or "").encode()
 
 
-def _headers(route: MockRoute) -> dict[str, str]:
-    headers = {name: text for name, text in route.headers.items() if name.lower() not in _FRAMING}
+def header_fields(message: HttpRequest | MockRoute) -> dict[str, str]:
+    headers = {name: text for name, text in message.headers.items() if name.lower() not in _FRAMING}
     has_type = any(name.lower() == "content-type" for name in headers)
-    if "json_" in route.model_fields_set and not has_type:
+    if "json_" in message.model_fields_set and not has_type:
         headers["Content-Type"] = "application/json"
     return headers
 
@@ -85,10 +85,10 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_error(400, "Bad body length")
             return
         route = self.server.choose(self.command, self.path)
-        content = _content(route)
+        content = body_bytes(route)
         # Not send_response, which adds the date: the same package gives the same answer.
         self.send_response_only(route.status)
-        for name, text in _headers(route).items():
+        for name, text in header_fields(route).items():
             self.send_header(_wire(name), _wire(text))
         self.send_header("Connection", "close")
         no_body = route.status in (204, 304)

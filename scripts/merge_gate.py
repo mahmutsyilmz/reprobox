@@ -9,17 +9,24 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
+from itertools import count
 from typing import Any, Literal
 
 OWNER = "mahmutsyilmz"
 BASE = "main"
 CI_CHECK = "ci"
-REVIEW_CHECK = "ajan-inceleme"
+CLEAN_LABEL = "inceleme-temiz"
 STOP_LABEL = "dur"
 WAITING_LABEL = "mahmut-bekliyor"
+
+# Cloud sessions may not write commit statuses, so the reviewer adds a label. A label belongs
+# to the pull request and not to a commit; the first line of the review comment names the commit.
+REVIEW_START = "[ajan] İncelenen commit"
+CLEAN_REVIEW = "[ajan] İncelenen commit {sha}: geçti"
 
 # Both come from the approved plan. A new plan has to extend them.
 PLANNED_TASKS = range(1, 16)
@@ -52,7 +59,9 @@ class PullRequest:
     base_ref: str
     behind_by: int
     files: tuple[str, ...]
-    statuses: Mapping[str, str]
+    ci: str
+    review: str
+    labelled: bool
 
 
 def decide(pr: PullRequest, stop_requested: bool) -> tuple[Decision, str]:
@@ -61,10 +70,12 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Decision, str]:
         return "skip", f"an open `{STOP_LABEL}` issue stops all merging"
     if pr.author != OWNER or pr.base_ref != BASE:
         return "skip", f"not a pull request by {OWNER} into {BASE}"
-    for check in (CI_CHECK, REVIEW_CHECK):
-        state = pr.statuses.get(check, "missing")
-        if state != "success":
-            return "skip", f"`{check}` is {state}"
+    if pr.ci != "success":
+        return "skip", f"`{CI_CHECK}` is {pr.ci}"
+    if pr.review != "clean":
+        return "skip", f"review of the newest commit is {pr.review}"
+    if not pr.labelled:
+        return "skip", f"label `{CLEAN_LABEL}` is missing"
     if pr.behind_by:
         return "skip", f"branch is {pr.behind_by} commit(s) behind {BASE}"
 
@@ -84,10 +95,12 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Decision, str]:
     return "merge", "checks passed and nothing needs the owner"
 
 
-def review_state(newest_first: Sequence[Mapping[str, Any]]) -> str:
-    for status in newest_first:
-        if status["context"] == REVIEW_CHECK and (status["creator"] or {}).get("login") == OWNER:
-            return str(status["state"])
+def review_state(oldest_first: Sequence[Mapping[str, Any]], sha: str) -> str:
+    for comment in reversed(oldest_first):
+        text = unicodedata.normalize("NFC", comment["body"]).lstrip()
+        if (comment["user"] or {}).get("login") == OWNER and text.startswith(REVIEW_START):
+            first_line = text.splitlines()[0].rstrip()
+            return "clean" if first_line == CLEAN_REVIEW.format(sha=sha) else "not clean"
     return "missing"
 
 
@@ -100,13 +113,18 @@ def _ci_state(check_runs: Sequence[Mapping[str, Any]]) -> str:
     return states.pop() if len(states) == 1 else "missing" if not states else "mixed"
 
 
-def _changed_files(repo: str, pull: Mapping[str, Any], api: Api) -> tuple[str, ...]:
+def _all_pages(path: str, api: Api) -> list[Mapping[str, Any]]:
     entries: list[Mapping[str, Any]] = []
-    for page in range(1, 32):
-        found = api("GET", f"repos/{repo}/pulls/{pull['number']}/files?per_page=100&page={page}")
+    for page in count(1):
+        found = api("GET", f"{path}?per_page=100&page={page}")
         entries += found
         if len(found) < 100:
             break
+    return entries
+
+
+def _changed_files(repo: str, pull: Mapping[str, Any], api: Api) -> tuple[str, ...]:
+    entries = _all_pages(f"repos/{repo}/pulls/{pull['number']}/files", api)
     if len(entries) != pull["changed_files"]:
         return ()  # GitHub truncates very large lists; `decide` sends these to the owner.
     names = [
@@ -119,17 +137,16 @@ def _load(repo: str, pull: Mapping[str, Any], api: Api) -> PullRequest:
     sha = pull["head"]["sha"]
     base = pull["base"]["ref"]
     checks = api("GET", f"repos/{repo}/commits/{sha}/check-runs?check_name={CI_CHECK}")
-    reviews = api("GET", f"repos/{repo}/commits/{sha}/statuses?per_page=100")
+    comments = _all_pages(f"repos/{repo}/issues/{pull['number']}/comments", api)
     return PullRequest(
         author=pull["user"]["login"],
         head_ref=pull["head"]["ref"],
         base_ref=base,
         behind_by=api("GET", f"repos/{repo}/compare/{base}...{sha}")["behind_by"],
         files=_changed_files(repo, pull, api),
-        statuses={
-            CI_CHECK: _ci_state(checks["check_runs"]),
-            REVIEW_CHECK: review_state(reviews),
-        },
+        ci=_ci_state(checks["check_runs"]),
+        review=review_state(comments, sha),
+        labelled=CLEAN_LABEL in {label["name"] for label in pull["labels"]},
     )
 
 
@@ -149,8 +166,13 @@ def run(repo: str, api: Api) -> None:
         # Anyone can open a pull request here; do not spend API calls on strangers.
         if pull["draft"] or pull["user"]["login"] != OWNER:
             continue
-        decision, reason = decide(_load(repo, pull, api), stop_requested=bool(stops))
+        loaded = _load(repo, pull, api)
+        decision, reason = decide(loaded, stop_requested=bool(stops))
         print(f"#{pull['number']}: {decision} ({reason})")
+        if loaded.labelled and loaded.review != "clean":
+            # Adding a label that is already there raises no event, so a stale one would hide
+            # the next clean review from the workflow.
+            api("DELETE", f"repos/{repo}/issues/{pull['number']}/labels/{CLEAN_LABEL}")
         if decision == "merge":
             body = {"sha": pull["head"]["sha"], "merge_method": "squash"}
             api("PUT", f"repos/{repo}/pulls/{pull['number']}/merge", body)

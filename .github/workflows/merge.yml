@@ -1,12 +1,14 @@
 name: merge
 
 # Every trigger here runs the version of this file and of the gate that is on `main`.
-# Pull request code is never checked out.
+# Pull request code is never checked out. A new commit starts the gate too: it removes the
+# review label that belongs to an older commit.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
-  status:
+  pull_request_target:
+    types: [labeled, synchronize]
   issues:
     types: [closed, unlabeled]
   workflow_dispatch:
@@ -16,7 +18,6 @@ permissions:
   pull-requests: write
   issues: write
   checks: read
-  statuses: read
 
 concurrency:
   group: merge

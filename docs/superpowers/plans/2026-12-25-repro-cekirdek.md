@@ -70,7 +70,7 @@ Bu fazı gece görevi değil, Mahmut'la açık bir oturum yapar; kuralları koya
 @dataclass(frozen=True)
 class PullRequest:
     author: str; head_ref: str; base_ref: str; behind_by: int
-    files: tuple[str, ...]; statuses: Mapping[str, str]   # {"ci": "success", "ajan-inceleme": "success"}
+    files: tuple[str, ...]; ci: str; review: str; labelled: bool
 def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask", "skip"], str]
 ```
 
@@ -79,7 +79,9 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 | Durum | Sonuç |
 |---|---|
 | her şey temiz, dal `claude/gorev-05`, dosya `src/reprobox/process.py` | `merge` |
-| `ci` ya da `ajan-inceleme` yok / `pending` / `failure` | `skip` |
+| `ci` yok / `pending` / `failure` | `skip` |
+| `mahmutsyilmz`'ın en yeni inceleme yorumu yok, son commit'i göstermiyor ya da `geçti` demiyor | `skip`; `inceleme-temiz` etiketi varsa silinir |
+| `inceleme-temiz` etiketi yok | `skip` |
 | `stop_requested=True` | `skip` |
 | yazar `mahmutsyilmz` değil, ya da taban `main` değil | `skip` |
 | `behind_by=1` | `skip` |
@@ -88,10 +90,10 @@ def decide(pr: PullRequest, stop_requested: bool) -> tuple[Literal["merge", "ask
 | korunan dosya: `CLAUDE.md`, `.mcp.json`, `pyproject.toml`, `uv.lock`, `.github/**`, `.claude/**`, `prompts/**`, `scripts/**`, `docs/adr/**`, `docs/superpowers/**`, `tests/acceptance/**` | `ask` |
 
 - [ ] `decide` ve GitHub'dan veriyi okuyan `main()` işlevini uygula. `main()`: `merge` → `PUT /repos/{repo}/pulls/{n}/merge` (`sha` ile, `squash`); `ask` → bir kez `@mahmutsyilmz` yorumu ve `mahmut-bekliyor` etiketi. `stop_requested`: `mahmutsyilmz` tarafından açılmış, açık, `dur` etiketli issue.
-- [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed) ve `status`. İkisi de `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
+- [ ] `merge.yml` tetikleyicileri: `workflow_run` (`ci`, completed), `pull_request_target` (`labeled`, `synchronize`) ve `issues`. Hepsi `main`'deki sürümü çalıştırır; PR dalı hiç checkout edilmez. İzinler: `contents`, `pull-requests`, `issues` yazma.
 - [ ] `prompts/` içeriğini onaylı taslaktan al. `docs/durum.md`: 15 görevin işaret listesi. `.claude/settings.json`: Superpowers açık.
 - [ ] Commit: `chore: merge gate and agent instructions`.
-- [ ] **Canlı deneme:** (a) bulut oturumu `ajan-inceleme` commit sonucunu yazabiliyor mu; (b) deneme PR'ı kendiliğinden merge oluyor mu; (c) `CLAUDE.md` değiştiren PR bekliyor mu. (a) olmazsa: sonuç yerine `inceleme-temiz` etiketi, yeni commit'te etiketi silen bir adımla.
+- [ ] **Canlı deneme:** (a) bulut oturumu inceleme sonucunu yazabiliyor mu: commit sonucunu yazamadı (403), etiket ve SHA'lı yoruma geçildi; (b) deneme PR'ı kendiliğinden merge oluyor mu; (c) `CLAUDE.md` değiştiren PR bekliyor mu.
 
 ### Görev 3: Üç bozuk örnek uygulama (faz sonu)
 

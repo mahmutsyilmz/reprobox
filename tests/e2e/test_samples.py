@@ -56,7 +56,8 @@ def running(argv: list[str], cwd: Path, log: Path, **env: str) -> Iterator[int]:
             deadline = time.monotonic() + 20
             while True:
                 try:
-                    request(port, "GET", "/health")
+                    # Windows retries a closed port for 2 s unless the timeout is short.
+                    socket.create_connection(("127.0.0.1", port), timeout=0.25).close()
                     break
                 except OSError:
                     assert app.poll() is None, log.read_text("utf-8")
@@ -103,7 +104,7 @@ def test_shop_paying_a_cancelled_order(variant: str, status: int, tmp_path: Path
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_shop_starts_without_a_reverse_dns_lookup(variant: str, tmp_path: Path) -> None:
     # http.server looks up its own name while starting; on macOS that can take over 20 s.
-    patch = "import socket\ndef getfqdn(*_): raise SystemExit('reverse DNS')\nsocket.getfqdn = getfqdn\n"
+    patch = "import socket\ndef fail(*_): raise SystemExit('DNS')\nsocket.getfqdn = fail\n"
     (tmp_path / "sitecustomize.py").write_text(patch, "utf-8")
     app = SAMPLES / "shop" / variant
     env = {"DB_PATH": str(tmp_path / "x.db"), "PYTHONPATH": str(tmp_path)}

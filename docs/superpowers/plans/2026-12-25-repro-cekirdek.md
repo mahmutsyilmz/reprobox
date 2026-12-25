@@ -170,7 +170,7 @@ class AppProcess:
     def log_text(self) -> str                               # utf-8, errors="replace"
 ```
 
-- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; portu alıp dinlemeyen uygulamada `wait_ready` süresini aşmaz (her yoklamanın bağlantı süresi en çok 1 sn); zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
+- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; portu alıp dinlemeyen uygulamada `wait_ready` süresini aşmaz (her yoklamanın bağlantı süresi en çok 0,25 sn; Windows kapalı porta bağlanmayı yoksa 2 sn dener ve bu her küçültme denemesine eklenir); zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
 - [ ] Uygula. Geçen ortam değişkenleri: `PATH PATHEXT SYSTEMROOT SYSTEMDRIVE WINDIR COMSPEC TEMP TMP TMPDIR HOME USERPROFILE APPDATA LOCALAPPDATA LANG LC_ALL`. `argv[0]` `shutil.which` ile çözülür (Windows'ta `npm.cmd`). Ağaç `psutil.Process.children(recursive=True)` ile kapatılır: önce `terminate`, 3 saniye sonra `kill`.
 - [ ] Commit: `feat: process control`.
 

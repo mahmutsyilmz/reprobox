@@ -170,7 +170,7 @@ class AppProcess:
     def log_text(self) -> str                               # utf-8, errors="replace"
 ```
 
-- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
+- [ ] Testler: `MY_SECRET` tanımlıyken `child_env({})` onu içermez, `PATH`'i içerir, `PYTHONUNBUFFERED=1` ekler; torun süreç başlatan uygulama `stop()` sonrası `psutil.pid_exists` ile görünmez; hemen ölen uygulamada `wait_ready` 2 saniyeden kısa sürede `False`; portu alıp dinlemeyen uygulamada `wait_ready` süresini aşmaz (her yoklamanın bağlantı süresi en çok 1 sn); zaman aşımında `timed_out=True` ve süreç kapanmış; boşluklu ve Türkçe karakterli klasörde çalışır.
 - [ ] Uygula. Geçen ortam değişkenleri: `PATH PATHEXT SYSTEMROOT SYSTEMDRIVE WINDIR COMSPEC TEMP TMP TMPDIR HOME USERPROFILE APPDATA LOCALAPPDATA LANG LC_ALL`. `argv[0]` `shutil.which` ile çözülür (Windows'ta `npm.cmd`). Ağaç `psutil.Process.children(recursive=True)` ile kapatılır: önce `terminate`, 3 saniye sonra `kill`.
 - [ ] Commit: `feat: process control`.
 
@@ -181,6 +181,7 @@ class AppProcess:
 **Produces:** `class MockServer: __init__(self, routes: Sequence[MockRoute]); start(self) -> str  # "http://127.0.0.1:PORT"; stop(self) -> None; unmatched: list[str]`
 
 - [ ] Testler: eşleşen yol verilen durum, başlık ve JSON'u döner; `json: null` gövdesi `null` olur; aynı yol iki kez yazılmışsa sırayla döner, sonra sonuncusu tekrarlanır; eşleşmeyen istek 501 ve `repro: no mock for GET /x`, `unmatched == ["GET /x"]`; sorgu metni eşleşmede dikkate alınmaz.
+- [ ] Test: `socket.getfqdn` hata fırlatırken de `start()` çalışır. `HTTPServer.server_bind` açılırken ters DNS sorar; macOS'ta bu 20 saniyeyi aşıyor (Görev 3'te CI'da görüldü), bu yüzden `server_bind` ezilir.
 - [ ] `ThreadingHTTPServer` ile uygula. Commit: `feat: mock servers`.
 
 ### Görev 7: Adımlar ve ölçüt

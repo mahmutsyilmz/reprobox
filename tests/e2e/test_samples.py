@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from typing import Any
 
 import pytest
@@ -100,6 +101,17 @@ def test_shop_paying_a_cancelled_order(variant: str, status: int, tmp_path: Path
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
+def test_shop_starts_without_a_reverse_dns_lookup(variant: str, tmp_path: Path) -> None:
+    # http.server looks up its own name while starting; on macOS that can take over 20 s.
+    patch = "import socket\ndef getfqdn(*_): raise SystemExit('reverse DNS')\nsocket.getfqdn = getfqdn\n"
+    (tmp_path / "sitecustomize.py").write_text(patch, "utf-8")
+    app = SAMPLES / "shop" / variant
+    env = {"DB_PATH": str(tmp_path / "x.db"), "PYTHONPATH": str(tmp_path)}
+    with running([sys.executable, "app.py"], app, tmp_path / "log", **env) as port:
+        assert request(port, "GET", "/health")[0] == 200
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
 def test_shop_normal_use_works(variant: str, tmp_path: Path) -> None:
     products = tmp_path / "products.json"
     products.write_text('[{"sku": "A1"}]', "utf-8")
@@ -133,6 +145,12 @@ def test_shop_package_fails_only_in_its_last_step(variant: str, last: int, tmp_p
 # rates
 
 
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self) -> None:
+        TCPServer.server_bind(self)  # skips the reverse DNS lookup of HTTPServer
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
+
+
 @contextmanager
 def exchange(answers: dict[str, Any]) -> Iterator[str]:
     class Handler(BaseHTTPRequestHandler):
@@ -143,7 +161,7 @@ def exchange(answers: dict[str, Any]) -> Iterator[str]:
 
         def log_message(self, *_: object) -> None: ...
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = LocalServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         yield f"http://127.0.0.1:{server.server_port}"

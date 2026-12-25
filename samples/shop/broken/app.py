@@ -6,6 +6,7 @@ import sqlite3
 import traceback
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
 
 DB_PATH = os.environ["DB_PATH"]
 
@@ -71,5 +72,12 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(HTTPServer):
+    def server_bind(self):
+        # HTTPServer asks DNS for its own name here, which can take over 20 s on macOS.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 if __name__ == "__main__":
-    HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+    Server(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()

@@ -31,3 +31,14 @@ def expand(value: Any, variables: Mapping[str, str]) -> Any:
     if isinstance(value, list):
         return [expand(item, variables) for item in value]
     return value
+
+
+def references(value: Any) -> set[str]:
+    """Return the names of all variables that `value` needs."""
+    if isinstance(value, str):
+        return {match[1] for match in _REFERENCE.finditer(value) if match[1] is not None}
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        return set().union(*map(references, value))
+    return set()

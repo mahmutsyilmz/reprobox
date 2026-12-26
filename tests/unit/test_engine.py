@@ -313,3 +313,40 @@ def test_progress_is_reported_after_each_run() -> None:
     )
     assert [runs for _, runs in seen] == list(range(1, result.runs + 1))
     assert seen[-1][0] == result.after
+
+
+def _uses(text: str, variable: str = "x", **fields: Any) -> tuple[Bundle, _Recorder]:
+    """A package whose last step needs nothing for the failure but has `text` in its request."""
+    steps = [
+        _step("a", save={variable: "$.id"}),
+        _step("b"),
+        {"id": "c", "http": {"path": "/", "headers": {"X": text}}, "keep": True},
+    ]
+    failure = [{"step": "c", "status": 500}]
+    return _bundle(**{"steps": steps, "failure": failure, **fields}), _Recorder(_needs("c"))
+
+
+def test_a_step_without_its_saved_variable_is_not_tried() -> None:
+    # It would end the attempt before the step that `failure` looks at.
+    bundle, test = _uses("${x}")
+    result = minimize(bundle, test)
+    assert _ids(result.bundle) == ["a", "c"]
+    assert all("a" in _ids(asked) for asked in test.asked)
+
+
+@pytest.mark.parametrize(
+    ("text", "variable", "fields"),
+    [
+        ("$${x}", "x", {}),  # not a variable
+        ("${PORT}", "PORT", {}),  # also has a value without the step
+        ("${mock.m}", "mock.m", {"mocks": {"m": []}}),
+        ("${x}", "x", {"failure": [{"log_matches": "boom"}]}),  # can come before the step
+        ("${x}", "x", {"failure": [{"step": "b", "status": 500}]}),
+    ],
+)
+def test_only_a_hopeless_package_is_not_tried(
+    text: str, variable: str, fields: dict[str, Any]
+) -> None:
+    bundle, test = _uses(text, variable, **fields)
+    minimize(bundle, test)
+    assert any("a" not in _ids(asked) for asked in test.asked)

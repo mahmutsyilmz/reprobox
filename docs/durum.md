@@ -19,7 +19,7 @@ Sıradaki iş, işaretsiz ilk görevdir. Görevi bitiren PR burada kendi satır�
 
 ## Faz 2: Küçültme
 
-- [ ] Görev 10: ddmin
+- [x] Görev 10: ddmin
 - [ ] Görev 11: İçerik küçültücüler
 - [ ] Görev 12: Küçültme motoru
 - [ ] Görev 13: `repro minimize`

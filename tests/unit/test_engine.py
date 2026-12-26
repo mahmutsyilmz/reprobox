@@ -55,10 +55,11 @@ class _Recorder:
 
 def test_steps_after_the_last_checked_one_go_first() -> None:
     steps = [_step(str(number)) for number in range(10)]
-    test = _Recorder(_needs("2", "4"))
-    result = minimize(_bundle(steps=steps, failure=[{"step": "4", "status": 500}]), test)
-    assert _ids(test.asked[0]) == ["0", "1", "2", "3", "4"]
-    assert _ids(result.bundle) == ["2", "4"]
+    test = _Recorder(_needs("2", "4", "6"))
+    # Not a half of the steps: removing halves would find that one without looking at the checks.
+    result = minimize(_bundle(steps=steps, failure=[{"step": "6", "status": 500}]), test)
+    assert _ids(test.asked[0]) == ["0", "1", "2", "3", "4", "5", "6"]
+    assert _ids(result.bundle) == ["2", "4", "6"]
     assert result.complete
 
 

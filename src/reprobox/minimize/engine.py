@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from reprobox.minimize.ddmin import ddmin
 from reprobox.minimize.reducers import reduce_content, reduce_json
 from reprobox.package import Bundle, Package, digest
+from reprobox.variables import references
 
 # A part of the definition as written in repro.yaml. It is never changed, only copied.
 _Fields = dict[str, Any]
@@ -105,6 +106,8 @@ class _Search:
         try:
             spec = Package.model_validate(definition)
         except ValidationError:  # for example, `expect` names a step that is gone
+            return False
+        if _cannot_fail(spec):
             return False
         candidate = Bundle(spec, self.best.files if files is None else files)
         key = digest(candidate)
@@ -216,6 +219,27 @@ class _Search:
         reduce_content(
             name, files[name], lambda data: self._holds(definition, {**files, name: data})
         )
+
+
+def _cannot_fail(spec: Package) -> bool:
+    """Tell whether a step lacks its variable and so ends every attempt before the failure.
+
+    Trying such a package is only a waste of time, and with steps that build on each other most
+    candidates are like that.
+    """
+    saved: set[str] = set()
+    lacking = False
+    checked = {check.step for check in spec.failure}
+    for step in spec.steps:
+        needed = references([step.http and step.http.model_dump(by_alias=True), step.run])
+        lacking = lacking or any(
+            name not in saved and name not in ("WORK", "PORT") and not name.startswith("mock.")
+            for name in needed
+        )
+        if lacking and step.id in checked:
+            return True
+        saved.update(step.save)
+    return False
 
 
 def _shrink_message(message: _Fields, test: Callable[[_Fields], bool]) -> None:

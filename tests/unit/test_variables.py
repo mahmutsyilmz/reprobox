@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from reprobox.variables import MissingVariable, expand
+from reprobox.variables import MissingVariable, expand, references
 
 
 def test_expands_inside_nested_dicts_and_lists() -> None:
@@ -42,3 +42,8 @@ def test_the_input_is_not_changed() -> None:
     value: dict[str, Any] = {"a": ["${X}"]}
     expand(value, {"X": "1"})
     assert value == {"a": ["${X}"]}
+
+
+def test_references_are_found_wherever_expand_replaces() -> None:
+    value = {"${key}": "${A}${mock.m} $${B}", "list": [{"x": "${C}"}, 7, None, True]}
+    assert references(value) == {"A", "mock.m", "C"}

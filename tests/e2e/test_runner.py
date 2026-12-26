@@ -5,6 +5,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -199,10 +200,28 @@ def test_an_app_that_is_never_ready_is_unresolved(app_dir: Path, temp: Path) -> 
     app = {**SERVER, "ready": {"log": "never printed", "timeout": 1}}
     result = attempt(package(app=app, steps=[get("a", "/")]), app_dir)
     assert result.outcome is Outcome.UNRESOLVED
-    assert result.reason == "app: not ready"
+    assert re.fullmatch(r"app: not ready: pid \d+", result.reason)
     assert not result.results
     assert_app_is_gone(result.log)
     assert not [*temp.iterdir()]
+
+
+@pytest.mark.parametrize(
+    ("code", "reason"),
+    [
+        (
+            "import no_such_module",
+            "app: not ready: ModuleNotFoundError: No module named 'no_such_module'",
+        ),
+        ("print('last'); print(' '); print()", "app: not ready: last"),
+        ("", "app: not ready"),
+    ],
+    ids=["crash", "blank lines", "silent"],
+)
+def test_the_reason_tells_what_the_app_wrote_last(code: str, reason: str, app_dir: Path) -> None:
+    (app_dir / "app.py").write_text(code, "utf-8")
+    result = attempt(package(app=SERVER, steps=[get("a", "/")]), app_dir)
+    assert (result.outcome, result.reason) == (Outcome.UNRESOLVED, reason)
 
 
 def test_an_app_that_cannot_start_is_unresolved(app_dir: Path, temp: Path) -> None:
@@ -253,6 +272,39 @@ def test_a_command_that_ends_with_an_error_is_no_reason_to_stop(tmp_path: Path) 
 
 
 # isolation
+
+
+def test_background_processes_of_commands_are_closed(app_dir: Path, temp: Path) -> None:
+    # The process keeps a file in WORK open, so on Windows the folder cannot go before it does.
+    (app_dir / "background.py").write_text(
+        "import os, sys, time\n"
+        "held = open(sys.argv[1], 'w')\n"
+        "with open('pids', 'a') as pids:\n"
+        "    print(os.getpid(), file=pids)\n"
+        "time.sleep(60)\n",
+        "utf-8",
+    )
+    leave = (
+        "import subprocess, sys, time; from pathlib import Path; "
+        "subprocess.Popen([sys.executable, 'background.py', sys.argv[1]])\n"
+        "while not Path(sys.argv[1]).exists() or len(Path('pids').read_text().split())"
+        " < int(sys.argv[2]): time.sleep(0.02)"
+    )
+    (app_dir / "pids").touch()
+    steps = [{"id": "a", "run": python(leave, "${WORK}/two", "2")}]
+    for app in ({"app": SERVER}, {}):
+        (app_dir / "pids").write_text("")
+        bundle = package(setup=[python(leave, "${WORK}/one", "1")], steps=steps, **app)
+        result = attempt(bundle, app_dir)
+        assert result.outcome is Outcome.NOT_REPRODUCED, result.reason
+        pids = [int(pid) for pid in (app_dir / "pids").read_text().split()]
+        assert len(pids) == 2
+        # A killed orphan keeps its PID until the system collects it, which takes a moment.
+        deadline = time.monotonic() + 5
+        while any(psutil.pid_exists(pid) for pid in pids):
+            assert time.monotonic() < deadline, f"one of {pids} is still there"
+            time.sleep(0.02)
+        assert not [*temp.iterdir()]
 
 
 def test_the_app_folder_stays_unchanged_with_copy(app_dir: Path, temp: Path) -> None:
@@ -429,6 +481,28 @@ def test_run_many_counts(tmp_path: Path) -> None:
     outcomes = [Outcome.NOT_REPRODUCED, Outcome.REPRODUCED] * 2
     assert [item.outcome for item in report.attempts] == outcomes
     assert (report.reproduced, report.stable) == (2, False)
+
+
+def test_run_many_does_not_repeat_an_app_that_is_never_ready(app_dir: Path) -> None:
+    (app_dir / "app.py").write_text("raise SystemExit('bad config')", "utf-8")
+    report = run_many(package(app=SERVER, steps=[get("a", "/")]), app_dir, times=3)
+    assert [item.reason for item in report.attempts] == ["app: not ready: bad config"]
+    assert (report.reproduced, report.stable) == (0, False)
+
+
+def test_run_many_repeats_a_failure_while_starting(app_dir: Path) -> None:
+    (app_dir / "app.py").write_text("raise SystemExit('bad config')", "utf-8")
+    failure = [{"log_matches": "bad config"}]
+    report = run_many(package(app=SERVER, steps=[get("a", "/")], failure=failure), app_dir, times=3)
+    assert (len(report.attempts), report.reproduced, report.stable) == (3, 3, True)
+
+
+def test_run_many_goes_on_if_the_app_was_ready_once(app_dir: Path) -> None:
+    once = "from pathlib import Path\nPath('ran').open('x').close()\n"
+    (app_dir / "app.py").write_text(once + APP, "utf-8")
+    report = run_many(package(app=SERVER, steps=[get("a", "/")]), app_dir, times=3)
+    outcomes = [Outcome.NOT_REPRODUCED, Outcome.UNRESOLVED, Outcome.UNRESOLVED]
+    assert [item.outcome for item in report.attempts] == outcomes
 
 
 def test_run_many_is_stable_if_every_attempt_reproduces(tmp_path: Path) -> None:

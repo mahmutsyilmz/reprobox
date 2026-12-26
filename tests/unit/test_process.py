@@ -1,6 +1,7 @@
 import http.client
 import os
 import socket
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -10,7 +11,7 @@ import psutil
 import pytest
 
 from reprobox.package import Ready
-from reprobox.process import AppProcess, child_env, free_port, run_command
+from reprobox.process import MARK, AppProcess, child_env, free_port, run_command, stop_marked
 
 StartApp = Callable[..., AppProcess]
 
@@ -80,6 +81,24 @@ def test_child_env_passes_only_known_variables(monkeypatch: pytest.MonkeyPatch) 
 def test_child_env_extra_values_win() -> None:
     env = child_env({"PATH": "/only/this", "PYTHONUNBUFFERED": "", "DB": "x"})
     assert (env["PATH"], env["PYTHONUNBUFFERED"], env["DB"]) == ("/only/this", "", "x")
+
+
+def test_python_writes_utf8_whatever_the_system_uses(start_app: StartApp, tmp_path: Path) -> None:
+    # Windows uses its code page for a file; these settings make other systems use ASCII.
+    system = {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
+    (tmp_path / "app.py").write_text("print('stok yetersiz: şapka')", "utf-8")
+    argv = [sys.executable, "app.py"]
+    result = run_command(argv, tmp_path, child_env(system), 30)
+    assert (result.exit_code, result.output.strip()) == (0, "stok yetersiz: şapka")
+    app = start_app(argv, env=system)
+    assert not app.wait_ready(Ready(log="never printed"), free_port())
+    assert app.log_text().strip() == "stok yetersiz: şapka"
+
+
+def test_the_package_can_choose_another_encoding(tmp_path: Path) -> None:
+    env = child_env({"PYTHONIOENCODING": "cp1254"})
+    result = run_command(python("print(chr(351))"), tmp_path, env, 30)
+    assert result.output.strip() == "\ufffd"
 
 
 # free_port
@@ -161,6 +180,27 @@ def test_command_name_is_looked_up_only_on_the_path(
     path = os.pathsep.join(["", str(tmp_path / "on path"), os.environ["PATH"]])
     result = run_command(["tool"], tmp_path / "app", child_env({"PATH": path}), 30)
     assert (result.exit_code, result.output.strip()) == (0, "on path")
+
+
+# stop_marked
+
+
+@pytest.mark.skipif(
+    sys.platform == "darwin", reason="only Windows needs it, and macOS can hide an environment"
+)
+def test_stop_marked_ends_only_what_has_the_mark() -> None:
+    marked, other = (
+        subprocess.Popen(python(SLEEP), env={**child_env({}), MARK: mark})
+        for mark in ("this one", "another one")
+    )
+    try:
+        stop_marked("this one")
+        marked.wait(5)
+        assert other.poll() is None
+    finally:
+        for process in (marked, other):
+            process.kill()
+            process.wait()
 
 
 # AppProcess

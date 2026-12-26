@@ -39,6 +39,7 @@ _PASSED_ON = [
     "LC_ALL",
 ]
 
+MARK = "REPROBOX_ATTEMPT"  # the variable that tells which attempt a process belongs to
 _PATHEXT = ".COM;.EXE;.BAT;.CMD"  # what Windows uses if the variable is missing
 _STOP_SECONDS = 3.0
 # Windows keeps trying a closed port for 2 s unless the limit is short.
@@ -49,7 +50,8 @@ _POLL_SECONDS = 0.05
 def child_env(extra: Mapping[str, str]) -> dict[str, str]:
     """Return the complete environment of a child process."""
     passed = {name: os.environ[name] for name in _PASSED_ON if name in os.environ}
-    return {**passed, "PYTHONUNBUFFERED": "1", **extra}
+    # Output is read as UTF-8, but Python on Windows writes its code page into a file.
+    return {**passed, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8", **extra}
 
 
 def free_port() -> int:
@@ -142,6 +144,30 @@ def _children(pid: int) -> set[psutil.Process]:
     with suppress(psutil.Error):
         return set(psutil.Process(pid).children(recursive=True))
     return set()
+
+
+def stop_marked(mark: str) -> None:
+    """End every process that has this value of MARK in its environment.
+
+    Finds what a command left behind on Windows, where nothing links it to the command. It looks
+    at all processes of the system, which takes a while: use it once per attempt.
+    """
+    deadline = time.monotonic() + _STOP_SECONDS
+    while found := [process for process in psutil.process_iter() if _has_mark(process, mark)]:
+        for process in found:
+            with suppress(psutil.Error):
+                process.kill()
+        psutil.wait_procs(found, timeout=max(deadline - time.monotonic(), 0))
+        # Again, because one of them may have started another one in the meantime.
+        if time.monotonic() >= deadline:
+            break
+
+
+def _has_mark(process: psutil.Process, mark: str) -> bool:
+    # The processes of other users do not show their environment.
+    with suppress(OSError, psutil.Error):
+        return process.environ().get(MARK) == mark
+    return False
 
 
 @dataclass(frozen=True)

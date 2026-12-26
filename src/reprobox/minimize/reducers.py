@@ -97,7 +97,11 @@ def reduce_content(name: str, data: bytes, test: Callable[[bytes], bool]) -> byt
             return reduce_lines(data, test)
         # Reading and writing drops the layout and repeated keys, and the failure can need them.
         if test(written):
-            return _json_bytes(reduce_json(value, lambda smaller: test(_json_bytes(smaller))))
+            try:
+                return _json_bytes(reduce_json(value, lambda smaller: test(_json_bytes(smaller))))
+            except RecursionError:
+                # Writing worked above, but reduce_json writes from deeper calls.
+                return reduce_lines(data, test)
     return reduce_lines(data, test)
 
 

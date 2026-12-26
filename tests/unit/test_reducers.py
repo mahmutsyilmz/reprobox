@@ -1,4 +1,6 @@
+import inspect
 import json
+import sys
 from collections.abc import Callable, Iterator
 from random import Random
 from typing import Any
@@ -235,3 +237,24 @@ def test_values_nested_deeper_than_python_can_call_are_reduced() -> None:
     for _ in range(2000):
         (result,) = result
     assert result == [0]
+
+
+def test_json_that_is_almost_too_deep_to_write_is_still_reduced() -> None:
+    # Python can write some values once, but not again from the deeper calls that reduce them.
+    # Where that starts depends on the caller, so a low limit is set and every depth is tried.
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(len(inspect.stack(0)) + 60)
+    try:
+        for depth in range(1, 80):
+            opening = b"[" * (depth + 1)
+            data = opening + b"]" * depth + b"\n,7\n]"
+
+            def fails(kept: bytes, count: int = len(opening)) -> bool:
+                return kept.count(b"[") == count
+
+            result = reduce_content("a.json", data, fails)
+
+            assert fails(result)
+            assert b"7" not in result
+    finally:
+        sys.setrecursionlimit(limit)

@@ -30,6 +30,12 @@ def test_equal_and_unhashable_items_are_told_apart_by_position() -> None:
     assert ddmin(items, lambda kept: kept.count({"a": 1}) >= 2) == [{"a": 1}, {"a": 1}]
 
 
+def test_a_part_is_tried_on_its_own() -> None:
+    # Nothing between the whole list and this part fails, so removing items never reaches it.
+    whole = list(range(8))
+    assert ddmin(whole, lambda kept: kept in (whole, [2, 3])) == [2, 3]
+
+
 def test_no_single_item_can_be_removed_from_the_result() -> None:
     random = Random(1)
     for _ in range(200):

@@ -1,0 +1,289 @@
+format: 1
+name: datasette-csv-labels
+source:
+  issue: https://github.com/simonw/datasette/issues/2214
+app:
+  start:
+  - uv
+  - run
+  - --isolated
+  - --no-project
+  - --python
+  - '3.11'
+  - --with-requirements
+  - requirements.txt
+  - python
+  - -m
+  - datasette
+  - serve
+  - ${WORK}/records.db
+  - --port
+  - ${PORT}
+  ready:
+    http: /-/versions.json
+    timeout: 60
+files:
+- records.sql
+setup:
+- - uv
+  - run
+  - --isolated
+  - --no-project
+  - --python
+  - '3.11'
+  - --with-requirements
+  - requirements.txt
+  - python
+  - -c
+  - import pathlib, sqlite3, sys; sqlite3.connect(sys.argv[2]).executescript(pathlib.Path(sys.argv[1]).read_text('utf-8'))
+  - ${WORK}/records.sql
+  - ${WORK}/records.db
+steps:
+- id: s01
+  http:
+    method: GET
+    path: /records/collisions
+- id: s02
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=SHATTUCK+AV
+- id: s03
+  http:
+    method: GET
+    path: /
+- id: s04
+  http:
+    method: GET
+    path: /records/severities.json?_shape=array
+- id: s05
+  http:
+    method: GET
+    path: /records/vehicle_types/07
+- id: s06
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=ALCATRAZ+AV
+- id: s07
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s08
+  http:
+    method: GET
+    path: /
+- id: s09
+  http:
+    method: GET
+    path: /records/collisions.json?_facet=PRIMARY_RD&PRIMARY_RD=GILMAN+ST
+- id: s10
+  http:
+    method: GET
+    path: /records?sql=select+count(*)+from+collisions
+- id: s11
+  http:
+    method: GET
+    path: /records/collisions.json?_sort_desc=COLLISION_DATE&_size=56
+- id: s12
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=ALCATRAZ+AV
+- id: s13
+  http:
+    method: GET
+    path: /records/collisions
+- id: s14
+  http:
+    method: GET
+    path: /records/collisions/7000319
+- id: s15
+  http:
+    method: GET
+    path: /records/collisions
+- id: s16
+  http:
+    method: GET
+    path: /records/collisions
+- id: s17
+  http:
+    method: GET
+    path: /records/collisions.json?_sort_desc=COLLISION_DATE&_size=12
+- id: s18
+  http:
+    method: GET
+    path: /records/severities.json?_shape=array
+- id: s19
+  http:
+    method: GET
+    path: /records/collisions
+- id: s20
+  http:
+    method: GET
+    path: /records?sql=select+count(*)+from+collisions
+- id: s21
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s22
+  http:
+    method: GET
+    path: /records/collisions.json?_facet=PRIMARY_RD&PRIMARY_RD=GILMAN+ST
+- id: s23
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=SHATTUCK+AV
+- id: s24
+  http:
+    method: GET
+    path: /records
+- id: s25
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s26
+  http:
+    method: GET
+    path: /records/vehicle_types/04
+- id: s27
+  http:
+    method: GET
+    path: /records/collisions.json?_sort_desc=COLLISION_DATE&_size=30
+- id: s28
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s29
+  http:
+    method: GET
+    path: /records/severities.json?_shape=array
+- id: s30
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=GILMAN+ST
+- id: s31
+  http:
+    method: GET
+    path: /records/collisions/7000405
+- id: s32
+  http:
+    method: GET
+    path: /records/collisions.csv?_size=91
+- id: s33
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s34
+  http:
+    method: GET
+    path: /records/collisions.json?_sort_desc=COLLISION_DATE&_size=92
+- id: s35
+  http:
+    method: GET
+    path: /records
+- id: s36
+  http:
+    method: GET
+    path: /records/vehicle_types/08
+- id: s37
+  http:
+    method: GET
+    path: /records?sql=select+count(*)+from+collisions
+- id: s38
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=ASHBY+AV
+- id: s39
+  http:
+    method: GET
+    path: /records/severities.json?_shape=array
+- id: s40
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s41
+  http:
+    method: GET
+    path: /records/collisions.json?_sort_desc=COLLISION_DATE&_size=92
+- id: s42
+  http:
+    method: GET
+    path: /records
+- id: s43
+  http:
+    method: GET
+    path: /records
+- id: s44
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=SACRAMENTO+ST
+- id: s45
+  http:
+    method: GET
+    path: /records/severities.json?_shape=array
+- id: s46
+  http:
+    method: GET
+    path: /records/collisions/7000268
+- id: export
+  http:
+    method: GET
+    path: /records/collisions.csv?_facet=PRIMARY_RD&PRIMARY_RD=ASHBY+AV&_labels=on&_size=max
+- id: s48
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s49
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s50
+  http:
+    method: GET
+    path: /records/collisions?PRIMARY_RD=UNIVERSITY+AV
+- id: s51
+  http:
+    method: GET
+    path: /records/collisions.csv?_size=68
+- id: s52
+  http:
+    method: GET
+    path: /records
+- id: s53
+  http:
+    method: GET
+    path: /records/collisions/7000128
+- id: s54
+  http:
+    method: GET
+    path: /records/collisions
+- id: s55
+  http:
+    method: GET
+    path: /records/collisions
+- id: s56
+  http:
+    method: GET
+    path: /records/collisions.json?_facet=PRIMARY_RD&PRIMARY_RD=GILMAN+ST
+- id: s57
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s58
+  http:
+    method: GET
+    path: /records/vehicle_types/04
+- id: s59
+  http:
+    method: GET
+    path: /records/vehicle_types
+- id: s60
+  http:
+    method: GET
+    path: /records/collisions/7000350
+failure:
+- step: export
+  status: 200
+- log_matches: '(?m)^Caught this error: \r?$'
+expect:
+- step: export
+  status: 200
+  body_contains: ',- ,'

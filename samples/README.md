@@ -14,3 +14,9 @@ package; edit the script, not its output.
 
 The `shop` server overrides `server_bind` on purpose. The standard `HTTPServer` does a reverse
 DNS lookup at start-up, which can stall for many seconds; it did so on macOS in CI.
+
+## Real bugs
+
+`real/` holds bugs from other people's projects. Their `broken/` and `fixed/` only name the
+released version to install, so running them needs the internet once and CI leaves them out. The
+reports (in Turkish) are in [`docs/gercek-hatalar`](../docs/gercek-hatalar).

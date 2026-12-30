@@ -1,0 +1,53 @@
+format: 1
+name: datasette-csv-labels
+source:
+  issue: https://github.com/simonw/datasette/issues/2214
+app:
+  start:
+  - uv
+  - run
+  - --isolated
+  - --no-project
+  - --python
+  - '3.11'
+  - --with-requirements
+  - requirements.txt
+  - python
+  - -m
+  - datasette
+  - serve
+  - ${WORK}/records.db
+  - --port
+  - ${PORT}
+  ready:
+    http: /-/versions.json
+    timeout: 60.0
+files:
+- records.sql
+setup:
+- - uv
+  - run
+  - --isolated
+  - --no-project
+  - --python
+  - '3.11'
+  - --with-requirements
+  - requirements.txt
+  - python
+  - -c
+  - import pathlib, sqlite3, sys; sqlite3.connect(sys.argv[2]).executescript(pathlib.Path(sys.argv[1]).read_text('utf-8'))
+  - ${WORK}/records.sql
+  - ${WORK}/records.db
+steps:
+- id: export
+  http:
+    method: GET
+    path: /records/collisions.csv?_facet=PRIMARY_RD&PRIMARY_RD=ASHBY+AV&_labels=on&_size=max
+failure:
+- step: export
+  status: 200
+- log_matches: '(?m)^Caught this error: \r?$'
+expect:
+- step: export
+  status: 200
+  body_contains: ',- ,'
